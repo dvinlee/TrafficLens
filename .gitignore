@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+runs/
+*.pt
+hasil/*
+.pytest_cache/
+*.mp4
+!web/media/k04.mp4
+data/pilot/
+/*_result.jpg
+CLAUDE.md

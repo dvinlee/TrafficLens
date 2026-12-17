@@ -1,0 +1,24 @@
+{
+  "status": "final",
+  "ditetapkan": "2026-12-17",
+  "catatan": "DATA SINTETIS. Dikunci sebelum model prediksi dijalankan dan tidak diubah setelah hasil terlihat. Pola harian dan jam puncak adalah ASUMSI. Hanya skalanya yang kira-kira mengikuti skor S klip k01-k04 (rata-rata 0,28 sampai 0,45).",
+  "titik": "Simpang Contoh 1",
+  "sumber": "SINTETIS",
+  "mulai": "2026-10-19",
+  "minggu": 8,
+  "minggu_uji": 2,
+  "menit_per_slot": 30,
+  "seed": 42,
+  "seed_kepekaan": [43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62],
+  "pola": {
+    "malam": 0.06,
+    "siang_hari": {"naik_jam": 5.5, "naik_lebar": 0.5, "turun_jam": 21.5, "turun_lebar": 0.7},
+    "kerja": {"siang": 0.22, "puncak": [{"jam": 7.5, "tinggi": 0.28, "lebar": 1.0}, {"jam": 17.5, "tinggi": 0.32, "lebar": 1.4}]},
+    "sabtu": {"siang": 0.20, "puncak": [{"jam": 11.0, "tinggi": 0.08, "lebar": 2.0}, {"jam": 17.0, "tinggi": 0.14, "lebar": 2.0}]},
+    "minggu": {"siang": 0.16, "puncak": [{"jam": 10.5, "tinggi": 0.06, "lebar": 2.0}, {"jam": 17.0, "tinggi": 0.12, "lebar": 2.0}]}
+  },
+  "derau_hari": 0.08,
+  "derau_slot": {"simpangan": 0.10, "korelasi": 0.6},
+  "kejadian": {"per_minggu": 1, "faktor": 1.6, "slot_min": 2, "slot_maks": 4, "dari_jam": 6, "sampai_jam": 21},
+  "libur": {"latih": 1, "uji": 1, "pola": "minggu"}
+}

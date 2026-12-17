@@ -1,0 +1,42 @@
+{
+  "status": "final",
+  "ditetapkan": "2026-12-17",
+  "catatan": "Dikunci sebelum simulasi pertama dijalankan. Semua nilai ASUMSI atau kebijakan prototipe, bukan hasil pengukuran lampu sungguhan.",
+  "lengan": [
+    {"nama": "k01", "klip": "k01.mp4", "roi": "utama"},
+    {"nama": "k02", "klip": "k02.mp4", "roi": "utama"},
+    {"nama": "k03", "klip": "k03.mp4", "roi": "utama"},
+    {"nama": "k04", "klip": "k04.mp4", "roi": "utama"}
+  ],
+  "sumber": {
+    "lajur_dan_T": "data/klip/waktu_lintas.csv (T = rata-rata per klip)",
+    "C": "data/klip/kapasitas_roi.json (opsi B)",
+    "kedatangan": "data/olahan/<klip>.json (deteksi YOLO)"
+  },
+  "every_n": 30,
+  "lama_detik": 3600,
+  "mu_per_lajur": 0.5,
+  "f": 0.2,
+  "aturan_f": "0,9 x batas lengan terpadat (k04) pada lampu tetap 30 detik = 0,9 x 0,228, dibulatkan",
+  "kuning": 3,
+  "semua_merah": 2,
+  "adaptif": {
+    "hijau_min": 15,
+    "hijau_maks": 60,
+    "batas_tunggu": 90,
+    "varian": {
+      "A": "hijau = 15 + min(S, 1) x 45, S = antrean berbobot / C",
+      "B": "hijau = antrean berbobot / (mu x jumlah lajur), dibatasi 15 sampai 60"
+    },
+    "pemilihan_lengan": "next_phase() untuk kedua varian: batas tunggu dulu, lalu S tertinggi",
+    "pembulatan": "ke detik terdekat"
+  },
+  "tetap": {"dari": 10, "sampai": 120, "kelipatan": 5, "acuan": 30},
+  "ukuran_utama": "rata-rata waktu tunggu per kendaraan (tidak berbobot)",
+  "kepekaan": {
+    "mu_per_lajur": [0.3, 0.4, 0.5, 0.6, 0.7],
+    "f": [0.15, 0.2, 0.25],
+    "titik_mulai_acak": 20,
+    "seed": 42
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "status": "final",
+  "ditetapkan": "2026-12-16",
+  "satuan": "mobil setara (bobot car = 1.0)",
+  "kapasitas": {
+    "k01.mp4": {"utama": 28},
+    "k02.mp4": {"utama": 14},
+    "k03.mp4": {"utama": 19},
+    "k04.mp4": {"utama": 40}
+  },
+  "asal": "Taksiran dibuat oleh Claude Code dari gambar klip, tanpa melihat label kepadatan. Dipilih dan disetujui oleh pengguna.",
+  "cara": [
+    "Lebar mobil w(y) = a*y + b (piksel) dicocokkan pada kotak mobil YOLO tiap 2 detik; y = baris sisi bawah kotak.",
+    "Panjang ROI ditaksir dari jarak sumbu roda mobil yang modelnya dikenali, diperiksa silang dengan jarak marka jalan (sekitar 4 m di k01-k03, 6 m di k04).",
+    "Per baris piksel: jumlah mobil = lebar ROI / lebar lajur (1.75 lebar mobil), dibagi jarak antar-mobil terbesar antara 6.5 m di jalan dan tinggi mobil di gambar (supaya tidak saling menutupi).",
+    "C = jumlah dari semua baris di dalam ROI, dibulatkan."
+  ],
+  "masukan": {
+    "k01.mp4": {"a": 0.308, "b": 29.3, "panjang_roi_m": 141},
+    "k02.mp4": {"a": 0.249, "b": 80.9, "panjang_roi_m": 106},
+    "k03.mp4": {"a": 0.306, "b": 61.3, "panjang_roi_m": 110},
+    "k04.mp4": {"a": 0.156, "b": 16.7, "panjang_roi_m": 110}
+  },
+  "alasan": "Paling sesuai dengan definisi label di docs/pedoman_anotasi.md yang berbasis okupansi visual. Hampir tidak berubah kalau panjang ROI meleset 20%.",
+  "opsi_lain": {
+    "nama": "jumlah lajur x panjang ROI / 6.5 m",
+    "nilai": {"k01.mp4": 87, "k02.mp4": 65, "k03.mp4": 85, "k04.mp4": 51}
+  },
+  "keterbatasan": [
+    "C k02 (14) lebih kecil dari beban YOLO tertinggi di klip itu (sekitar 19), sehingga S bisa melebihi 1.",
+    "Taksiran dari gambar, bukan pengukuran di lapangan.",
+    "Nilai ini tidak diubah setelah hasil kalibrasi atau pengujian terlihat."
+  ]
+}

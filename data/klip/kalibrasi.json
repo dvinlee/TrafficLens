@@ -1,0 +1,14 @@
+{
+  "status": "disetujui",
+  "low": 0.2,
+  "high": 0.4,
+  "kriteria": "macro-F1 tertinggi, skor dari hitungan YOLO",
+  "klip": [
+    "k01.mp4",
+    "k04.mp4"
+  ],
+  "dibuat": "2026-12-16",
+  "kapasitas": "data/klip/kapasitas_roi.json",
+  "disetujui_pada": "2026-12-16",
+  "catatan": "Final. Disetujui pengguna sebelum hitungan buta diisi dan sebelum klip uji dievaluasi."
+}

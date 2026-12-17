@@ -1,0 +1,9 @@
+{
+  "catatan": "Diisi oleh pemilik proyek. Nilai null tampil sebagai 'Belum diisi' di web/. putar: 'youtube' berarti diputar lewat pemutar YouTube dan videonya tidak disimpan di web/; 'situs' berarti potongannya disimpan di web/media/. Nilai tampil false menyembunyikan videonya dari web/; langkah lengkapnya di docs/sumber_data/README.md. Setelah mengubah, jalankan: python ekspor_web.py data (dan video, kalau putar berubah)",
+  "klip": {
+    "k01.mp4": {"channel": "NV4RE", "tautan": "https://youtu.be/zxKFAsQzmTY", "izin": "\"Free to use\" menurut deskripsi video", "bukti": null, "putar": "youtube", "tampil": true},
+    "k02.mp4": {"channel": "NV4RE", "tautan": "https://youtu.be/HbCRYokpqvs", "izin": "\"Free to use\" menurut deskripsi video", "bukti": null, "putar": "youtube", "tampil": true},
+    "k03.mp4": {"channel": "NV4RE", "tautan": "https://youtu.be/NMiODkKuMM4", "izin": "\"Free to use\" menurut deskripsi video", "bukti": null, "putar": "youtube", "tampil": true},
+    "k04.mp4": {"channel": "Karol Majek", "tautan": "https://youtu.be/MNn9qKG2UFI", "izin": "\"Just download this video and use it!\" menurut deskripsi video; lisensi Creative Commons Attribution di YouTube", "bukti": "izin_karol_majek.png", "putar": "situs", "tampil": true}
+  }
+}

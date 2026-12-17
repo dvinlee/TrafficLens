@@ -1,0 +1,18 @@
+{
+  "status": "final",
+  "ditetapkan": "2026-12-17",
+  "catatan": "Dikunci sebelum masa uji dibuka.",
+  "model_utama": "M2",
+  "kriteria": "MAE M2 lebih rendah dari kedua pembanding naif, dan selang 95% selisih MAE harian tidak memuat 0",
+  "minggu_validasi": 1,
+  "alpha": [0.01, 0.1, 1, 10, 100],
+  "pemilihan_alpha": "MAE terendah pada minggu terakhir masa latih, lalu model dilatih ulang pada seluruh masa latih",
+  "ambang": {"rendah_sedang": 0.2, "sedang_tinggi": 0.4},
+  "jam_padat": {
+    "lama_jam": 2,
+    "pagi": [5, 12],
+    "sore": [14, 21],
+    "hari": "Senin sampai Jumat, kecuali hari libur contoh karena polanya tidak punya jam puncak"
+  },
+  "bootstrap": {"putaran": 10000, "seed": 42}
+}

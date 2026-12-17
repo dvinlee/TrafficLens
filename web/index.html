@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrafficLens: simulasi lampu adaptif</title>
+  <meta name="description" content="Prototipe pemantau kepadatan lalu lintas. Simulasi, bukan pengendali lampu sungguhan.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0b1013">
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="simulasi">
+  <svg width="0" height="0" class="simbol" aria-hidden="true">
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/></symbol>
+    <symbol id="i-deteksi" viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><rect x="8" y="9" width="8" height="6" rx="1.5"/></symbol>
+    <symbol id="i-sendiri" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M4 14v5h16v-5"/></symbol>
+    <symbol id="i-kamera" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></symbol>
+    <symbol id="i-kendali" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="20" rx="3"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/></symbol>
+    <symbol id="i-simulasi" viewBox="0 0 24 24"><path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/></symbol>
+    <symbol id="i-prediksi" viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 4-7 5 5"/><path d="M3 21h18"/></symbol>
+    <symbol id="i-data" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+    <symbol id="i-operator" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></symbol>
+    <symbol id="i-putar" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+    <symbol id="i-jeda" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></symbol>
+  </svg>
+
+  <a class="lompat" href="#isi">Langsung ke isi</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-teks"><strong>TrafficLens</strong><small>Simulasi lampu adaptif</small></span>
+      </a>
+      <nav class="nav" aria-label="Halaman">
+        <div class="nav-grup simulasi" data-mode="simulasi" role="group" aria-labelledby="nav-simulasi">
+          <p class="nav-judul" id="nav-simulasi">Mode Simulasi<small>hasil penelitian</small></p>
+          <a class="nav-item" href="#dashboard"><svg><use href="#i-dashboard"/></svg><span>Dashboard</span></a>
+          <a class="nav-item" href="#kendali"><svg><use href="#i-kendali"/></svg><span>Kendali</span></a>
+          <a class="nav-item" href="#simulasi"><svg><use href="#i-simulasi"/></svg><span>Simulasi</span></a>
+          <a class="nav-item" href="#prediksi"><svg><use href="#i-prediksi"/></svg><span>Prediksi</span></a>
+          <a class="nav-item khusus-operator" href="#operator"><svg><use href="#i-operator"/></svg><span>Kendali Operator</span></a>
+        </div>
+        <div class="nav-grup langsung" data-mode="langsung" role="group" aria-labelledby="nav-langsung">
+          <p class="nav-judul" id="nav-langsung">Mode Langsung<small>deteksi nyata</small></p>
+          <a class="nav-item" href="#deteksi"><svg><use href="#i-deteksi"/></svg><span>Deteksi Klip</span></a>
+          <a class="nav-item" href="#sendiri"><svg><use href="#i-sendiri"/></svg><span>Video Sendiri</span></a>
+          <a class="nav-item" href="#kamera"><svg><use href="#i-kamera"/></svg><span>Kamera Langsung</span></a>
+        </div>
+        <button class="nav-item" id="tentangBuka" type="button" aria-haspopup="dialog"><svg><use href="#i-data"/></svg><span>Tentang</span></button>
+      </nav>
+      <div class="peran">
+        <label for="peran">Pilih peran (simulasi)</label>
+        <select id="peran"><option value="umum">Pengguna umum</option><option value="operator">Operator</option></select>
+        <p>Bukan login sungguhan. Semua halaman dan data tetap bisa dibuka siapa pun.</p>
+      </div>
+    </aside>
+
+    <main class="main" id="isi">
+      <div class="galat" id="galat" role="alert" hidden></div>
+      <p class="pita-mode simulasi"><strong>SIMULASI</strong> <span>Lampu, antrean, dan prediksinya hasil perhitungan, bukan kejadian di jalan. Tidak ada lampu sungguhan yang dikendalikan.</span></p>
+      <p class="pita-mode langsung"><strong>DETEKSI NYATA</strong> <span>Yang nyata hanya deteksi dan hitungan kendaraannya. Lampu dan rekomendasinya tetap simulasi.</span></p>
+
+      <!-- ===== Dashboard ===== -->
+      <section class="page" id="dashboard">
+        <header class="page-heading">
+          <div><h1>Simpang virtual</h1>
+            <p class="subheading">Lampu adaptif varian B pada satu jam simulasi. Empat lengannya berasal dari empat klip ruas jalan yang terpisah.</p></div>
+          <div class="label-baris"><span class="label simulasi">SIMULASI</span></div>
+        </header>
+        <article class="panel panggung">
+          <div class="simpang" id="dashSimpang"></div>
+          <div class="panggung-kaki">
+            <button class="btn btn-primary" id="dashPutar" type="button"></button>
+            <div class="panggung-waktu"><strong id="dashWaktu"></strong><span>diputar 3 kali lebih cepat</span></div>
+            <div class="panggung-alasan"><strong id="dashFase"></strong><p id="dashAlasan"></p></div>
+          </div>
+        </article>
+        <p class="catatan bawah">Jumlah kendaraan dan waktunya berasal dari simulasi. Gerak, jenis, dan arah lurusnya hanya ilustrasi, dan letak lengan bukan arah sebenarnya.</p>
+        <div class="metric-grid" id="dashKartu"></div>
+        <h2 class="judul-bagian">Hasil simulasi dan prediksi</h2>
+        <div class="metric-grid dua" id="dashHasil"></div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Alur sistem</h2><p>Hanya deteksi kendaraan yang memakai AI. Pemilihan lengan dan durasi hijau memakai aturan.</p></div></div>
+          <ol class="alur">
+            <li><strong>Video</strong><span>4 klip ruas jalan</span></li>
+            <li><strong>Deteksi YOLO</strong><span>mobil, motor, bus, truk</span></li>
+            <li><strong>Hitung di ROI</strong><span>area jalan yang diamati</span></li>
+            <li><strong>Skor S</strong><span>rendah, sedang, tinggi</span></li>
+            <li><strong>Aturan lampu</strong><span>lengan dan durasi hijau</span></li>
+          </ol>
+        </article>
+      </section>
+
+      <!-- ===== Kendali ===== -->
+      <section class="page" id="kendali">
+        <header class="page-heading">
+          <div><h1>Aturan lampu</h1>
+            <p class="subheading">Cara memilih lengan berikutnya dan menghitung lama hijaunya. Aturan ini tidak belajar dari data.</p></div>
+          <div class="label-baris"><span class="label simulasi">SIMULASI</span><span class="label asumsi">ASUMSI</span></div>
+        </header>
+        <div class="content-grid sama">
+          <article class="panel utama-biru">
+            <div class="panel-heading"><div><h2>Varian B</h2><p>Rumus utama</p></div><span class="label biru">Dipakai</span></div>
+            <p class="rumus">hijau = antrean berbobot / laju keluar</p>
+            <p id="kenB"></p>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Varian A</h2><p>Rumus lama</p></div><span class="label netral">Pembanding</span></div>
+            <p class="rumus">hijau = 15 + min(S, 1) × 45</p>
+            <p id="kenA"></p>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Urutan keputusan</h2><p>Sama untuk varian A dan B</p></div></div>
+          <ol class="langkah" id="kenUrutan"></ol>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Contoh dari simulasi</h2><p>Tiga keputusan varian B yang benar-benar terjadi pada beban f = 0,20</p></div></div>
+          <div id="kenContoh"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Nilai yang dipakai</h2><p>Belum ada yang berasal dari pengukuran lampu sungguhan</p></div></div>
+          <div id="kenNilai"></div>
+        </article>
+      </section>
+
+      <!-- ===== Simulasi ===== -->
+      <section class="page" id="simulasi">
+        <header class="page-heading">
+          <div><h1>Simulasi persimpangan</h1>
+            <p class="subheading">Putar ulang satu jam simulasi. Semua lampu menerima kedatangan kendaraan yang sama persis.</p></div>
+          <div class="label-baris"><span class="label simulasi">SIMULASI</span><span class="label asumsi">ASUMSI</span></div>
+        </header>
+        <article class="panel kendali-simulasi">
+          <div><span class="nama-pilihan">Beban lalu lintas</span><div class="pilihan" id="simBeban" role="group" aria-label="Beban lalu lintas"></div></div>
+          <div><span class="nama-pilihan">Lampu</span><div class="pilihan" id="simLampu" role="group" aria-label="Lampu"></div></div>
+        </article>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="simpang" id="simSimpang"></div>
+            <div class="pemutar">
+              <button class="btn btn-primary" id="simPutar" type="button"></button>
+              <input type="range" id="simWaktu" min="0" max="3599" value="0" aria-label="Waktu simulasi">
+              <output id="simJam"></output>
+              <div class="pilihan kecil" id="simCepat" role="group" aria-label="Kecepatan"></div>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2 id="simFase"></h2><p id="simAlasan"></p></div></div>
+            <div id="simLengan"></div>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Rata-rata waktu tunggu</h2><p id="simHasilKet"></p></div></div>
+          <div id="simHasil"></div>
+          <p class="simpulan" id="simSimpulan"></p>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Antrean tiap lengan</h2><p id="simAntreanKet"></p></div><span class="catatan"><span class="kunci pita"></span>sedang hijau</span></div>
+          <div class="grafik-4" id="simAntrean"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Lama hijau tiap fase</h2><p id="simHijauKet"></p></div></div>
+          <div class="grafik" id="simHijau"></div>
+        </article>
+      </section>
+
+      <!-- ===== Prediksi ===== -->
+      <section class="page" id="prediksi">
+        <header class="page-heading">
+          <div><h1>Prediksi kepadatan besok</h1>
+            <p class="subheading" id="preKet"></p></div>
+          <div class="label-baris"><span class="label sintetis">DATA SINTETIS</span><span class="label sintetis">DATA CONTOH</span></div>
+        </header>
+        <div class="kotak-info peringatan"><strong>Bukan akurasi di dunia nyata.</strong> Pola lalu lintasnya dibuat oleh program, termasuk jam sibuk dan perbedaan hari. Hasil ini hanya menunjukkan bahwa metodenya berjalan.</div>
+        <div class="metric-grid tiga" id="preKartu"></div>
+        <article class="panel">
+          <div class="panel-heading"><div><h2 id="preJudul"></h2><p id="preSub"></p></div></div>
+          <div class="pilihan hari" id="preHari" role="group" aria-label="Pilih hari uji"></div>
+          <div class="pilihan kecil" id="preMetode" role="group" aria-label="Pilih metode"></div>
+          <div class="legenda" id="preLegenda"></div>
+          <div class="grafik" id="preGrafik"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h2>Galat rata-rata selama 14 hari</h2><p>MAE skor S, makin kecil makin baik</p></div></div>
+          <div id="preMae"></div>
+          <div id="preTeks"></div>
+        </article>
+      </section>
+
+      <!-- ===== Kendali Operator ===== -->
+      <section class="page" id="operator">
+        <header class="page-heading">
+          <div><h1>Kendali operator</h1>
+            <p class="subheading">Coba kendalikan simpang virtual sendiri, satu fase setiap kali tombol ditekan.</p></div>
+          <div class="label-baris"><span class="label simulasi">SIMULASI</span><span class="label percobaan">PERCOBAAN</span></div>
+        </header>
+        <div class="panel khusus-umum">
+          <h2>Halaman ini untuk peran Operator</h2>
+          <p class="subheading">Peran hanya pilihan tampilan, tanpa password. Anda bisa menggantinya kapan saja.</p>
+          <p><button class="btn btn-primary" id="jadiOperator" type="button">Pakai peran Operator</button></p>
+        </div>
+        <div class="khusus-operator">
+          <div class="kotak-info"><strong>Percobaan, bukan hasil W4.</strong> Angka di halaman ini dihitung di browser dan berubah menurut pilihan Anda. Hasil resmi ada di halaman <a href="#simulasi">Simulasi</a>.</div>
+          <article class="panel kendali-simulasi">
+            <div><span class="nama-pilihan">Beban lalu lintas</span><div class="pilihan" id="opBeban" role="group" aria-label="Beban lalu lintas"></div></div>
+            <div><span class="nama-pilihan">Batas hijau minimum dan maksimum</span>
+              <div class="baris-angka"><input type="number" id="opMin" aria-label="Hijau minimum, detik"> sampai <input type="number" id="opMaks" aria-label="Hijau maksimum, detik"> detik</div>
+              <p class="catatan" id="opBatasKet"></p></div>
+          </article>
+          <div class="metric-grid tiga" id="opHasil"></div>
+          <div class="content-grid">
+            <article class="panel">
+              <div class="panel-heading"><div><h2 id="opJam"></h2><p id="opTerakhir"></p></div><button class="btn btn-kecil" id="opUlang" type="button">Ulang dari awal</button></div>
+              <div class="simpang" id="opSimpang"></div>
+            </article>
+            <article class="panel">
+              <span class="nama-pilihan">Mode</span>
+              <div class="pilihan" id="opMode" role="group" aria-label="Mode"></div>
+              <div class="saran" id="opSaran"></div>
+              <div id="opOtomatis">
+                <span class="nama-pilihan">Override: dahulukan satu lengan</span>
+                <div class="pilihan kecil" id="opDahulukan" role="group" aria-label="Override lengan"></div>
+                <p class="catatan" id="opDahulukanKet"></p>
+              </div>
+              <div id="opManual" hidden>
+                <span class="nama-pilihan">Lengan yang diberi hijau</span>
+                <div class="pilihan kecil" id="opPilih" role="group" aria-label="Lengan yang diberi hijau"></div>
+                <label class="nama-pilihan jarak" for="opHijau">Lama hijau (<span id="opHijauKet"></span>)</label>
+                <div class="baris-angka"><input type="number" id="opHijau"> detik <button class="btn btn-kecil" id="opIkut" type="button">Pakai rekomendasi</button></div>
+              </div>
+              <p class="galat kecil" id="opPesan" role="alert" hidden></p>
+              <div class="tombol-baris"><button class="btn btn-primary" id="opJalan" type="button">Jalankan fase</button><button class="btn btn-kecil" id="opSepuluh" type="button">Jalankan 10 fase</button></div>
+              <p class="catatan">Setiap fase selalu diikuti kuning dan semua merah. Batas hijau berlaku di semua mode. Rekomendasinya berasal dari aturan varian B, bukan AI; AI hanya dipakai untuk mendeteksi kendaraan di video.</p>
+            </article>
+          </div>
+          <article class="panel"><div class="panel-heading"><div><h2>Kepadatan tiap lengan</h2></div></div><div id="opLengan"></div></article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Catatan tindakan</h2><p>Disimpan di browser ini saja, tidak dikirim ke mana pun.</p></div>
+              <div class="tombol-baris rapat"><button class="btn btn-kecil" id="opUnduh" type="button">Unduh CSV</button><button class="btn btn-kecil" id="opHapus" type="button">Hapus</button></div></div>
+            <div id="opCatatan"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== Deteksi Klip ===== -->
+      <section class="page" id="deteksi">
+        <header class="page-heading">
+          <div><h1>Deteksi klip</h1>
+            <p class="subheading">15 detik pertama tiap klip. Kotaknya hasil YOLO sungguhan, tetapi sudah diproses sebelumnya dan hanya diputar ulang. Untuk deteksi yang berjalan saat itu juga, buka <a href="#sendiri">Video Sendiri</a>.</p></div>
+          <div class="label-baris"><span class="label netral">Bukan ukuran akurasi</span></div>
+        </header>
+        <div class="pilihan" id="detKlip" role="group" aria-label="Pilih klip"></div>
+        <article class="panel klip-panel">
+          <div class="klip-tata" id="detTata">
+            <div class="klip-asal"><h2 id="detAsal">Video asli</h2><div class="tempat-pemutar" id="detPemutar"></div></div>
+            <div><h2>Replay kotak YOLO</h2><canvas id="detReplay" role="img" aria-label="Kotak deteksi YOLO dan batas ROI pada detik yang sama, tanpa gambar video"></canvas></div>
+          </div>
+          <p class="status" id="detPesan" role="status"></p>
+          <div class="tombol-baris rapat"><button class="btn btn-kecil btn-primary" id="detPutar" type="button" hidden></button><button class="btn btn-kecil" id="detYoutube" type="button" hidden></button></div>
+          <p class="kredit" id="detKredit"></p>
+          <p class="catatan"><span class="kunci hijau"></span>di dalam ROI, dihitung &nbsp; <span class="kunci merah"></span>di luar ROI &nbsp; <span class="kunci kuning"></span>batas ROI &nbsp; titik = bagian bawah kotak, yang menentukan di dalam atau di luar. Replaynya mengikuti waktu video.</p>
+        </article>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Hitungan di ROI</h2><p id="detWaktu"></p></div></div>
+            <div class="kelas-grid" id="detHitungan"></div>
+            <div class="skor"><div class="skor-baris"><span>Skor S</span><strong id="detS"></strong><div id="detTingkat"></div></div>
+              <div class="progres tebal"><i id="detBar"></i><span id="detBatas"></span></div></div>
+            <p class="belum-andal">Tingkat kepadatan ini belum andal; lihat laporan proyek.</p>
+            <p class="catatan" id="detKet"></p>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2>Skor S selama 15 detik</h2><p id="detGrafikKet"></p></div></div>
+            <div class="grafik" id="detGrafik"></div>
+          </article>
+        </div>
+        <div class="kotak-info">
+          <strong>Yang perlu diingat.</strong> YOLO bisa melewatkan kendaraan, salah menyebut jenisnya, atau memberi dua kotak pada satu kendaraan. Hasil evaluasi lengkap ada di laporan proyek. Hitungan di sini adalah semua kendaraan di dalam ROI, bukan panjang antrean.
+        </div>
+      </section>
+
+      <!-- ===== Video Sendiri ===== -->
+      <section class="page" id="sendiri">
+        <header class="page-heading">
+          <div><h1>Simpang Langsung: video sendiri</h1>
+            <p class="subheading">Unggah 2 sampai 4 video jalan, satu video untuk satu lengan. Videonya diputar berdampingan, YOLO menghitung kendaraannya di browser ini, dan hitungannya menjadi kedatangan untuk antrean dan lampu simulasi.</p></div>
+          <div class="label-baris"><span class="label percobaan">PERCOBAAN</span><span class="label netral">Bukan ukuran akurasi</span></div>
+        </header>
+        <p class="belum-andal pita">Deteksi nyata; lampu simulasi; tingkat kepadatan perkiraan, belum andal.<br>Kedatangan dari deteksi nyata; antrean dan lampu simulasi.</p>
+        <div class="kotak-info"><strong>Video tetap di perangkat Anda.</strong> Video dan frame tidak dikirim atau disimpan di server mana pun, dan hasilnya hilang saat halaman ditutup. CCTV publik tidak didukung: browser umumnya dilarang membaca siaran dari situs lain, sehingga perlu server perantara, dan izin memakainya belum pasti.</div>
+        <h2 class="judul-bagian">1. Siapkan tiap lengan</h2>
+        <div class="lengan-grid" id="senLengan"></div>
+        <button class="btn btn-kecil" id="senTambah" type="button">Tambah lengan</button>
+        <h2 class="judul-bagian">2. Jalankan simpang</h2>
+        <article class="panel">
+          <div class="kendali-simulasi">
+            <div><span class="nama-pilihan">Ketelitian</span><div class="pilihan" id="senSisi" role="group" aria-label="Ketelitian"></div></div>
+            <div><span class="nama-pilihan">Bagian video yang diulang</span><div class="pilihan" id="senLama" role="group" aria-label="Bagian video yang diulang"></div></div>
+          </div>
+          <p class="catatan">Mode cepat bisa melewatkan lebih banyak kendaraan kecil. Video diputar berulang dari detik pertama, paling lama 60 detik.</p>
+          <div class="tombol-baris"><button class="btn btn-primary" id="senMulai" type="button" disabled>Jalankan simpang</button><button class="btn btn-kecil" id="senHenti" type="button" hidden>Hentikan</button></div>
+          <p class="status" id="senStatus" role="status"></p>
+        </article>
+        <div id="senLangsung"></div>
+        <p class="belum-andal pita">Tingkat kepadatan ini belum andal; lihat laporan proyek.</p>
+        <article class="panel" id="senAturan"></article>
+        <div class="kotak-info"><strong>Cara membaca hitungannya.</strong> Angka di samping video adalah semua kendaraan di ROI, bukan antrean yang berhenti. Antreannya simulasi dan tidak terlihat di video. Kendaraan yang sama bisa terhitung lagi di detik berikutnya, jadi hitungan antar detik jangan dijumlahkan. Videonya berulang, jadi kedatangannya juga berulang.</div>
+      </section>
+
+      <!-- ===== Kamera Langsung ===== -->
+      <section class="page" id="kamera">
+        <header class="page-heading">
+          <div><h1>Simpang Langsung: kamera</h1>
+            <p class="subheading">Pakai webcam atau kamera HP yang diarahkan ke jalan. Satu kamera menjadi satu lengan, dan lengan lain boleh memakai kamera lain atau video unggahan. YOLO menghitung kendaraannya di browser ini, dan hitungannya menjadi kedatangan untuk antrean dan lampu simulasi.</p></div>
+          <div class="label-baris"><span class="label percobaan">PERCOBAAN</span><span class="label netral">Bukan ukuran akurasi</span></div>
+        </header>
+        <p class="belum-andal pita">Deteksi nyata; lampu simulasi; tingkat kepadatan perkiraan, belum andal.<br>Kedatangan dari deteksi nyata; antrean dan lampu simulasi.</p>
+        <div class="kotak-info"><strong>Gambar kamera tetap di perangkat Anda.</strong> Gambarnya tidak direkam, disimpan, atau dikirim ke server mana pun. Kamera baru menyala setelah Anda menekan "Pakai kamera" dan memberi izin, dan dimatikan saat Anda pindah ke halaman lain. Browser hanya mengizinkan kamera lewat HTTPS atau localhost.</div>
+        <div class="kotak-info"><strong>Mengapa CCTV publik tidak didukung?</strong> Browser umumnya dilarang membaca siaran dari situs lain, jadi gambarnya harus lewat server perantara, sedangkan halaman ini sengaja tanpa server. Izin memakai siarannya juga belum pasti.</div>
+        <h2 class="judul-bagian">1. Siapkan tiap lengan</h2>
+        <p class="catatan">Butuh 2 sampai 4 lengan. Kalau hanya ada satu kamera, isi lengan lainnya dengan video. Letakkan kamera di tempat yang diam: ROI ditandai pada gambar pertama dan tidak mengikuti kamera yang bergeser.</p>
+        <div class="lengan-grid" id="kamLengan"></div>
+        <button class="btn btn-kecil" id="kamTambah" type="button">Tambah lengan</button>
+        <h2 class="judul-bagian">2. Jalankan simpang</h2>
+        <article class="panel">
+          <div class="kendali-simulasi">
+            <div><span class="nama-pilihan">Ketelitian</span><div class="pilihan" id="kamSisi" role="group" aria-label="Ketelitian"></div></div>
+            <div><span class="nama-pilihan">Bagian video yang diulang</span><div class="pilihan" id="kamLama" role="group" aria-label="Bagian video yang diulang"></div></div>
+          </div>
+          <p class="catatan">Mode cepat bisa melewatkan lebih banyak kendaraan kecil. Gambar kamera tidak bisa diulang: frame yang tidak sempat dideteksi dilewati, dan kecepatannya selalu 1x.</p>
+          <div class="tombol-baris"><button class="btn btn-primary" id="kamMulai" type="button" disabled>Jalankan simpang</button><button class="btn btn-kecil" id="kamHenti" type="button" hidden>Hentikan</button></div>
+          <p class="status" id="kamStatus" role="status"></p>
+        </article>
+        <div id="kamLangsung"></div>
+        <p class="belum-andal pita">Tingkat kepadatan ini belum andal; lihat laporan proyek.</p>
+        <article class="panel" id="kamAturan"></article>
+        <div class="kotak-info"><strong>Cara membaca hitungannya.</strong> Angka di samping gambar adalah semua kendaraan di ROI, bukan antrean yang berhenti. Antreannya simulasi dan tidak terlihat di kamera. Kendaraan yang sama bisa terhitung lagi di detik berikutnya, jadi hitungan antar detik jangan dijumlahkan.</div>
+      </section>
+
+      <footer>TrafficLens, proyek mahasiswa. Semua angka hasil dibaca dari berkas yang sudah dihitung, kecuali percobaan di Video Sendiri, Kamera Langsung, dan Kendali Operator.</footer>
+    </main>
+  </div>
+  <dialog id="tentang" aria-labelledby="tentangJudul">
+    <div class="panel-heading"><h2 id="tentangJudul">Tentang TrafficLens</h2>
+      <form method="dialog"><button class="btn btn-kecil">Tutup</button></form></div>
+    <h3>Kredit video</h3>
+    <ul class="daftar" id="tentangKredit"></ul>
+    <p class="catatan">Hak atas video tetap milik pembuatnya. Watermark asli tidak dihapus.</p>
+    <h3>Batasan</h3>
+    <ul class="daftar">
+      <li>Ini prototipe proyek mahasiswa, <strong>bukan pengendali lampu sungguhan</strong>.</li>
+      <li>Klipnya <strong>bukan rekaman Indonesia</strong>, jadi tidak mewakili lalu lintas Indonesia.</li>
+      <li>Hasil lampu dan antrean bersifat <strong>simulasi</strong>. Prediksi memakai <strong>data sintetis</strong>.</li>
+    </ul>
+    <h3>Kode sumber dan lisensi</h3>
+    <p>Kode program ini berlisensi AGPL-3.0, mengikuti lisensi YOLO11 dari Ultralytics. <a href="https://github.com/dvinlee/TrafficLens" rel="noopener" target="_blank">Buka kode sumber di GitHub</a></p>
+    <p class="catatan">Video klip tidak ikut lisensi ini dan tetap milik pembuatnya.</p>
+    <p class="simpulan">Hasil evaluasi lengkap ada di laporan proyek.</p>
+  </dialog>
+  <script src="js/util.js"></script>
+  <script src="js/grafik.js"></script>
+  <script src="js/simpang.js"></script>
+  <script src="js/klip.js"></script>
+  <script src="js/halaman.js"></script>
+  <script src="js/kendali.js"></script>
+  <script src="js/operator.js"></script>
+  <script src="js/deteksi_inti.js"></script>
+  <script src="js/mesin.js"></script>
+  <script src="js/langsung_inti.js"></script>
+  <script src="js/langsung.js"></script>
+  <script src="js/kamera.js"></script>
+  <script src="js/sendiri.js"></script>
+  <script src="js/utama.js"></script>
+</body>
+</html>
