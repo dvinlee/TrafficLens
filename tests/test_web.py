@@ -17,7 +17,9 @@ WEB = Path("web")
 SOURCE = "https://github.com/dvinlee/TrafficLens"  # tautan kode sumber, kewajiban AGPL-3.0
 HTML = (WEB / "index.html").read_text(encoding="utf-8")
 CSS = (WEB / "style.css").read_text(encoding="utf-8")
+LOGIN = (WEB / "login.html").read_text(encoding="utf-8")
 SCRIPTS = {p.name: p.read_text(encoding="utf-8") for p in (WEB / "js").glob("*.js")}
+OPERATOR = re.search(r"const ISI_OPERATOR = `(.*?)`;", SCRIPTS["operator.js"], re.S)[1]
 
 
 def data(name):
@@ -124,6 +126,8 @@ def test_every_clip_has_its_own_source_link():
 
 # --- halaman --------------------------------------------------------------
 def page(name):
+    if name == "operator":  # dipasang operator.js, hanya untuk akun operator
+        return OPERATOR
     return re.search(rf'<section class="page" id="{name}">(.*?)</section>', HTML, re.S)[1]
 
 
@@ -252,7 +256,7 @@ def test_about_dialog():
     assert 'id="detKredit"' in page("deteksi") and 'id="tentangKredit"' in about
 
 
-MODES = {"simulasi": ["dashboard", "kendali", "simulasi", "prediksi", "operator"],
+MODES = {"simulasi": ["dashboard", "kendali", "simulasi", "prediksi"],
          "langsung": ["deteksi", "sendiri", "kamera"]}
 
 
@@ -283,27 +287,31 @@ def test_menu_matches_pages():
     assert all(f"{p}: [" in SCRIPTS["utama.js"] for p in pages)
 
 
-def test_role_is_not_presented_as_login():
-    """Peran hanya pilihan tampilan: tanpa password, dan halaman mengatakannya."""
-    assert "Pilih peran (simulasi)" in HTML and "Bukan login sungguhan" in HTML
-    assert 'type="password"' not in HTML
+def test_operator_page_is_only_in_its_own_file():
+    """Server menolak operator.js untuk akun pengguna, jadi isinya tidak boleh ada di berkas lain."""
+    others = HTML + "".join(text for name, text in SCRIPTS.items() if name != "operator.js")
+    assert "opBeban" not in others and 'href="#operator"' not in others and "js/operator.js" not in HTML
+    assert 'if (sesi.peran === "admin") { await muatSkrip("js/operator.js"); pasangOperator(); }' in SCRIPTS["utama.js"]
+    assert "Pilih peran (simulasi)" not in HTML and "Autentikasi prototipe: dua akun dummy." in SCRIPTS["utama.js"]
     assert "PERCOBAAN, bukan hasil W4" in SCRIPTS["operator.js"]
     assert "bukan standar" in SCRIPTS["operator.js"]
 
 
 def test_every_used_id_exists():
-    ids = set(re.findall(r'\bid="([^"]+)"', HTML))
+    ids = set(re.findall(r'\bid="([^"]+)"', HTML + OPERATOR))
     used = set(re.findall(r'(?:ambil|isi|isiKartu|pilihan)\("([A-Za-z]+)"', "".join(SCRIPTS.values())))
     assert used and used <= ids
+    login = set(re.findall(r'\be\("([A-Za-z]+)"', SCRIPTS["login.js"]))
+    assert login and login <= set(re.findall(r'\bid="([^"]+)"', LOGIN))
 
 
 def test_no_external_or_absolute_paths():
     """Semua berkas lokal, kecuali pemutar YouTube; jalan di alamat mana pun (Vercel)."""
     youtube = {"klip.js": ["https://www.youtube.com/iframe_api", "https://www.youtube-nocookie.com/embed/${id}?${isian}"]}
-    for name, text in {"index.html": HTML, "style.css": CSS, **SCRIPTS}.items():
+    for name, text in {"index.html": HTML, "login.html": LOGIN, "style.css": CSS, **SCRIPTS}.items():
         links = [u for u in re.findall(r"https?://[^\s\"'`)]+", text) if "127.0.0.1" not in u and not u.startswith(SOURCE)]
         assert links == youtube.get(name, []), name
-    for target in re.findall(r'(?:src|href)="([^"#]+)"', HTML) + re.findall(r'url\("([^"]+)"\)', CSS):
+    for target in re.findall(r'(?:src|href)="([^"#]+)"', HTML + LOGIN) + re.findall(r'url\("([^"]+)"\)', CSS):
         if target == SOURCE:
             continue
         assert not target.startswith("/") and (WEB / target).is_file(), target

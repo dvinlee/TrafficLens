@@ -39,7 +39,6 @@
           <a class="nav-item" href="#kendali"><svg><use href="#i-kendali"/></svg><span>Kendali</span></a>
           <a class="nav-item" href="#simulasi"><svg><use href="#i-simulasi"/></svg><span>Simulasi</span></a>
           <a class="nav-item" href="#prediksi"><svg><use href="#i-prediksi"/></svg><span>Prediksi</span></a>
-          <a class="nav-item khusus-operator" href="#operator"><svg><use href="#i-operator"/></svg><span>Kendali Operator</span></a>
         </div>
         <div class="nav-grup langsung" data-mode="langsung" role="group" aria-labelledby="nav-langsung">
           <p class="nav-judul" id="nav-langsung">Mode Langsung<small>deteksi nyata</small></p>
@@ -50,9 +49,9 @@
         <button class="nav-item" id="tentangBuka" type="button" aria-haspopup="dialog"><svg><use href="#i-data"/></svg><span>Tentang</span></button>
       </nav>
       <div class="peran">
-        <label for="peran">Pilih peran (simulasi)</label>
-        <select id="peran"><option value="umum">Pengguna umum</option><option value="operator">Operator</option></select>
-        <p>Bukan login sungguhan. Semua halaman dan data tetap bisa dibuka siapa pun.</p>
+        <p id="sesiAkun"></p>
+        <button class="btn btn-kecil" id="sesiKeluar" type="button">Keluar</button>
+        <p id="sesiKet"></p>
       </div>
     </aside>
 
@@ -189,61 +188,6 @@
         </article>
       </section>
 
-      <!-- ===== Kendali Operator ===== -->
-      <section class="page" id="operator">
-        <header class="page-heading">
-          <div><h1>Kendali operator</h1>
-            <p class="subheading">Coba kendalikan simpang virtual sendiri, satu fase setiap kali tombol ditekan.</p></div>
-          <div class="label-baris"><span class="label simulasi">SIMULASI</span><span class="label percobaan">PERCOBAAN</span></div>
-        </header>
-        <div class="panel khusus-umum">
-          <h2>Halaman ini untuk peran Operator</h2>
-          <p class="subheading">Peran hanya pilihan tampilan, tanpa password. Anda bisa menggantinya kapan saja.</p>
-          <p><button class="btn btn-primary" id="jadiOperator" type="button">Pakai peran Operator</button></p>
-        </div>
-        <div class="khusus-operator">
-          <div class="kotak-info"><strong>Percobaan, bukan hasil W4.</strong> Angka di halaman ini dihitung di browser dan berubah menurut pilihan Anda. Hasil resmi ada di halaman <a href="#simulasi">Simulasi</a>.</div>
-          <article class="panel kendali-simulasi">
-            <div><span class="nama-pilihan">Beban lalu lintas</span><div class="pilihan" id="opBeban" role="group" aria-label="Beban lalu lintas"></div></div>
-            <div><span class="nama-pilihan">Batas hijau minimum dan maksimum</span>
-              <div class="baris-angka"><input type="number" id="opMin" aria-label="Hijau minimum, detik"> sampai <input type="number" id="opMaks" aria-label="Hijau maksimum, detik"> detik</div>
-              <p class="catatan" id="opBatasKet"></p></div>
-          </article>
-          <div class="metric-grid tiga" id="opHasil"></div>
-          <div class="content-grid">
-            <article class="panel">
-              <div class="panel-heading"><div><h2 id="opJam"></h2><p id="opTerakhir"></p></div><button class="btn btn-kecil" id="opUlang" type="button">Ulang dari awal</button></div>
-              <div class="simpang" id="opSimpang"></div>
-            </article>
-            <article class="panel">
-              <span class="nama-pilihan">Mode</span>
-              <div class="pilihan" id="opMode" role="group" aria-label="Mode"></div>
-              <div class="saran" id="opSaran"></div>
-              <div id="opOtomatis">
-                <span class="nama-pilihan">Override: dahulukan satu lengan</span>
-                <div class="pilihan kecil" id="opDahulukan" role="group" aria-label="Override lengan"></div>
-                <p class="catatan" id="opDahulukanKet"></p>
-              </div>
-              <div id="opManual" hidden>
-                <span class="nama-pilihan">Lengan yang diberi hijau</span>
-                <div class="pilihan kecil" id="opPilih" role="group" aria-label="Lengan yang diberi hijau"></div>
-                <label class="nama-pilihan jarak" for="opHijau">Lama hijau (<span id="opHijauKet"></span>)</label>
-                <div class="baris-angka"><input type="number" id="opHijau"> detik <button class="btn btn-kecil" id="opIkut" type="button">Pakai rekomendasi</button></div>
-              </div>
-              <p class="galat kecil" id="opPesan" role="alert" hidden></p>
-              <div class="tombol-baris"><button class="btn btn-primary" id="opJalan" type="button">Jalankan fase</button><button class="btn btn-kecil" id="opSepuluh" type="button">Jalankan 10 fase</button></div>
-              <p class="catatan">Setiap fase selalu diikuti kuning dan semua merah. Batas hijau berlaku di semua mode. Rekomendasinya berasal dari aturan varian B, bukan AI; AI hanya dipakai untuk mendeteksi kendaraan di video.</p>
-            </article>
-          </div>
-          <article class="panel"><div class="panel-heading"><div><h2>Kepadatan tiap lengan</h2></div></div><div id="opLengan"></div></article>
-          <article class="panel">
-            <div class="panel-heading"><div><h2>Catatan tindakan</h2><p>Disimpan di browser ini saja, tidak dikirim ke mana pun.</p></div>
-              <div class="tombol-baris rapat"><button class="btn btn-kecil" id="opUnduh" type="button">Unduh CSV</button><button class="btn btn-kecil" id="opHapus" type="button">Hapus</button></div></div>
-            <div id="opCatatan"></div>
-          </article>
-        </div>
-      </section>
-
       <!-- ===== Deteksi Klip ===== -->
       <section class="page" id="deteksi">
         <header class="page-heading">
@@ -318,7 +262,7 @@
         </header>
         <p class="belum-andal pita">Deteksi nyata; lampu simulasi; tingkat kepadatan perkiraan, belum andal.<br>Kedatangan dari deteksi nyata; antrean dan lampu simulasi.</p>
         <div class="kotak-info"><strong>Gambar kamera tetap di perangkat Anda.</strong> Gambarnya tidak direkam, disimpan, atau dikirim ke server mana pun. Kamera baru menyala setelah Anda menekan "Pakai kamera" dan memberi izin, dan dimatikan saat Anda pindah ke halaman lain. Browser hanya mengizinkan kamera lewat HTTPS atau localhost.</div>
-        <div class="kotak-info"><strong>Mengapa CCTV publik tidak didukung?</strong> Browser umumnya dilarang membaca siaran dari situs lain, jadi gambarnya harus lewat server perantara, sedangkan halaman ini sengaja tanpa server. Izin memakai siarannya juga belum pasti.</div>
+        <div class="kotak-info"><strong>Mengapa CCTV publik tidak didukung?</strong> Browser umumnya dilarang membaca siaran dari situs lain, jadi gambarnya harus lewat server perantara, sedangkan server situs ini hanya mengurus login. Izin memakai siarannya juga belum pasti.</div>
         <h2 class="judul-bagian">1. Siapkan tiap lengan</h2>
         <p class="catatan">Butuh 2 sampai 4 lengan. Kalau hanya ada satu kamera, isi lengan lainnya dengan video. Letakkan kamera di tempat yang diam: ROI ditandai pada gambar pertama dan tidak mengikuti kamera yang bergeser.</p>
         <div class="lengan-grid" id="kamLengan"></div>
@@ -359,13 +303,13 @@
     <p class="catatan">Video klip tidak ikut lisensi ini dan tetap milik pembuatnya.</p>
     <p class="simpulan">Hasil evaluasi lengkap ada di laporan proyek.</p>
   </dialog>
+  <script src="js/sesi.js"></script>
   <script src="js/util.js"></script>
   <script src="js/grafik.js"></script>
   <script src="js/simpang.js"></script>
   <script src="js/klip.js"></script>
   <script src="js/halaman.js"></script>
   <script src="js/kendali.js"></script>
-  <script src="js/operator.js"></script>
   <script src="js/deteksi_inti.js"></script>
   <script src="js/mesin.js"></script>
   <script src="js/langsung_inti.js"></script>

@@ -1,5 +1,5 @@
-// Halaman Kendali Operator dan pilihan peran. Peran hanya mengubah menu yang
-// tampil: bukan login dan bukan pengaman.
+// Halaman Kendali Operator. Hanya dimuat untuk akun operator: middleware.js menjawab 403
+// untuk akun lain. Kendalinya simulasi di browser ini, jadi tidak ada data di server.
 "use strict";
 
 const RENTANG = [10, 120]; // batas hijau yang boleh diatur, kebijakan prototipe
@@ -11,18 +11,60 @@ const ingatan = {
   simpan(kunci, nilai) { try { localStorage.setItem(kunci, JSON.stringify(nilai)); } catch { /* tidak disimpan */ } },
 };
 
-// -------------------------------------------------------------------- Peran
-let saatPeranBerubah = null;
-function aturPeran(peran) {
-  ingatan.simpan("trafficlens-peran", peran);
-  document.body.dataset.peran = peran;
-  ambil("peran").value = peran;
-  saatPeranBerubah?.();
-}
-function siapkanPeran() {
-  ambil("peran").addEventListener("change", e => aturPeran(e.target.value));
-  ambil("jadiOperator").addEventListener("click", () => aturPeran("operator"));
-  aturPeran(ingatan.ambil("trafficlens-peran", "umum") === "operator" ? "operator" : "umum");
+// Isi halaman dan menunya ada di berkas ini, bukan di index.html, supaya akun pengguna
+// tidak menerimanya dari server.
+const ISI_OPERATOR = `
+    <header class="page-heading">
+      <div><h1>Kendali operator</h1>
+        <p class="subheading">Coba kendalikan simpang virtual sendiri, satu fase setiap kali tombol ditekan.</p></div>
+      <div class="label-baris"><span class="label simulasi">SIMULASI</span><span class="label percobaan">PERCOBAAN</span></div>
+    </header>
+    <div class="kotak-info"><strong>Percobaan, bukan hasil W4.</strong> Angka di halaman ini dihitung di browser dan berubah menurut pilihan Anda. Hasil resmi ada di halaman <a href="#simulasi">Simulasi</a>.</div>
+    <article class="panel kendali-simulasi">
+      <div><span class="nama-pilihan">Beban lalu lintas</span><div class="pilihan" id="opBeban" role="group" aria-label="Beban lalu lintas"></div></div>
+      <div><span class="nama-pilihan">Batas hijau minimum dan maksimum</span>
+        <div class="baris-angka"><input type="number" id="opMin" aria-label="Hijau minimum, detik"> sampai <input type="number" id="opMaks" aria-label="Hijau maksimum, detik"> detik</div>
+        <p class="catatan" id="opBatasKet"></p></div>
+    </article>
+    <div class="metric-grid tiga" id="opHasil"></div>
+    <div class="content-grid">
+      <article class="panel">
+        <div class="panel-heading"><div><h2 id="opJam"></h2><p id="opTerakhir"></p></div><button class="btn btn-kecil" id="opUlang" type="button">Ulang dari awal</button></div>
+        <div class="simpang" id="opSimpang"></div>
+      </article>
+      <article class="panel">
+        <span class="nama-pilihan">Mode</span>
+        <div class="pilihan" id="opMode" role="group" aria-label="Mode"></div>
+        <div class="saran" id="opSaran"></div>
+        <div id="opOtomatis">
+          <span class="nama-pilihan">Override: dahulukan satu lengan</span>
+          <div class="pilihan kecil" id="opDahulukan" role="group" aria-label="Override lengan"></div>
+          <p class="catatan" id="opDahulukanKet"></p>
+        </div>
+        <div id="opManual" hidden>
+          <span class="nama-pilihan">Lengan yang diberi hijau</span>
+          <div class="pilihan kecil" id="opPilih" role="group" aria-label="Lengan yang diberi hijau"></div>
+          <label class="nama-pilihan jarak" for="opHijau">Lama hijau (<span id="opHijauKet"></span>)</label>
+          <div class="baris-angka"><input type="number" id="opHijau"> detik <button class="btn btn-kecil" id="opIkut" type="button">Pakai rekomendasi</button></div>
+        </div>
+        <p class="galat kecil" id="opPesan" role="alert" hidden></p>
+        <div class="tombol-baris"><button class="btn btn-primary" id="opJalan" type="button">Jalankan fase</button><button class="btn btn-kecil" id="opSepuluh" type="button">Jalankan 10 fase</button></div>
+        <p class="catatan">Setiap fase selalu diikuti kuning dan semua merah. Batas hijau berlaku di semua mode. Rekomendasinya berasal dari aturan varian B, bukan AI; AI hanya dipakai untuk mendeteksi kendaraan di video.</p>
+      </article>
+    </div>
+    <article class="panel"><div class="panel-heading"><div><h2>Kepadatan tiap lengan</h2></div></div><div id="opLengan"></div></article>
+    <article class="panel">
+      <div class="panel-heading"><div><h2>Catatan tindakan</h2><p>Disimpan di browser ini saja, tidak dikirim ke mana pun.</p></div>
+        <div class="tombol-baris rapat"><button class="btn btn-kecil" id="opUnduh" type="button">Unduh CSV</button><button class="btn btn-kecil" id="opHapus" type="button">Hapus</button></div></div>
+      <div id="opCatatan"></div>
+    </article>
+`;
+function pasangOperator() {
+  const bagian = Object.assign(document.createElement("section"), { className: "page", id: "operator", innerHTML: ISI_OPERATOR });
+  ambil("deteksi").before(bagian);
+  document.querySelector(".nav-grup.simulasi").insertAdjacentHTML("beforeend",
+    '<a class="nav-item" href="#operator"><svg><use href="#i-operator"/></svg><span>Kendali Operator</span></a>');
+  HALAMAN.operator = ["Kendali Operator", halamanOperator];
 }
 
 // ------------------------------------------------------------------ Catatan

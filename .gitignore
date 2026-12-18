@@ -8,4 +8,7 @@ hasil/*
 !web/media/k04.mp4
 data/pilot/
 /*_result.jpg
+.env
+.env.*
+.vercel/
 CLAUDE.md

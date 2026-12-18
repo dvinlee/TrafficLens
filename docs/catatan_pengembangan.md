@@ -48,13 +48,18 @@ harus tetap muncul di terminal, tampilan web, Streamlit, dan laporan.
 - **Skrip eksperimen** dijalankan dari folder utama dengan
   `python -m eksperimen.<nama>`. Menjalankan berkasnya langsung membuat impor
   `src` gagal.
-- **Hanya `web/` yang di-deploy**, ke Vercel sebagai situs statis dengan root
-  directory `web/`. Semua path di sana harus relatif. Program Python dijalankan
-  lokal dan tidak memerlukan konfigurasi deploy.
+- **Hanya `web/` yang di-deploy**, ke Vercel dengan root directory `web/`. Semua path di
+  sana harus relatif. Program Python dijalankan lokal dan tidak memerlukan konfigurasi deploy.
+- **Server hanya untuk login.** Isinya `web/middleware.js` dan `web/api/`, tanpa database dan
+  tanpa pustaka tambahan. Berkas baru di `web/` tertutup sampai login; yang harus terbuka
+  sebelum login ditambahkan ke `TERBUKA` di `web/api/_inti.js`.
+- **Password, hash, dan secret tidak masuk git**, juga tidak ke tes, issue, atau chat. Nilainya
+  dibuat dengan `buat_hash.py` dan hanya disimpan di Vercel.
 - **Angka di `web/` tidak diketik tangan.** Semuanya berasal dari `ekspor_web.py`,
   supaya sama dengan laporan di `hasil/`.
-- **Jangan deploy sebelum repo publik.** Model YOLO11n di `web/` berlisensi AGPL-3.0,
-  jadi kode sumbernya harus bisa dibuka pengunjung. Tunggu konfirmasi pemilik proyek.
+- **Kode yang di-deploy harus ada di repo publik.** Model YOLO11n di `web/` berlisensi
+  AGPL-3.0, jadi kode sumbernya harus bisa dibuka pengunjung. Deploy selalu lewat
+  pembaruan repo publik (hanya di repo arsip), oleh pemilik proyek.
 - **Logika Python yang disalin ke JavaScript** hanya aturan varian B (`kendali.js`) dan
   jalur deteksi (`deteksi_inti.js`). Ubah Python-nya dulu; tes membandingkan keduanya.
 - **Video di git hanya potongan 15 detik k04** di `web/media/`, paling besar 5 MB. Video k01
@@ -125,7 +130,7 @@ Saat `ambil_frame.py` dijalankan ulang:
   selisihnya dilaporkan;
 - tidak ada baris yang dihapus.
 
-## Status (17 Desember 2026)
+## Status (18 Desember 2026)
 
 Sudah selesai:
 
@@ -149,13 +154,14 @@ Sudah selesai:
 - Prediksi pada DATA SINTETIS (W5). Data dan aturan evaluasinya dikunci sebelum
   masa uji dibuka, dan evaluasinya dijalankan satu kali.
 - Tampilan web delapan halaman di `web/` (W6), terbagi Mode Simulasi dan Mode Langsung,
-  termasuk mode operator, override,
-  catatan tindakan, dan pilihan peran (S1, S3, S4, S7). Menunggu pemeriksaan pemilik
-  proyek.
+  termasuk mode operator, override, dan catatan tindakan (S3, S4, S7).
+- Repo publik dan deploy pertama ke Vercel (17 Desember 2026), versi tanpa login.
+- Login dua akun dummy dengan pemeriksaan di server (S1). Diuji di Chrome dengan server tiruan
+  (`tests/server_tiruan.mjs`), **belum di Vercel**.
 - Tampilan web bertema ruang kendali dengan simpang animasi dari data simulasi.
 - Halaman Evaluasi dikeluarkan dari web. Hasil W1 sampai W3 dan uji konsistensi
   disajikan di laporan dan slide; ringkasannya di `hasil/evaluasi/ringkasan.json`.
-- 398 tes, semuanya lulus (36 di antaranya membutuhkan Node.js).
+- 425 tes, semuanya lulus (61 di antaranya membutuhkan Node.js).
 
 Hasil pengujian (laporan lengkap (hanya di repo arsip)):
 
@@ -257,12 +263,10 @@ Urutan ini masih usulan dan perlu disepakati sebelum dikerjakan.
    Langsung, dan Kamera Langsung (4c) sudah ada. Simpang Langsung, f otomatis, dan putaran
    bawaan 60 detik sudah diperiksa dan diterima pemilik proyek pada 17 Desember 2026.
    Kamera baru diuji dengan kamera palsu Chrome, jadi cobalah webcam sungguhan di localhost;
-   kamera HP baru bisa dicoba setelah ada alamat HTTPS. Sisanya: ukur kecepatan di komputer
+   kamera HP bisa dicoba di situs Vercel. Sisanya: ukur kecepatan di komputer
    kampus tanpa GPU dan tetapkan saran lama video (4d).
-4. **Membuat repo publik baru, lalu deploy ke Vercel.** Repo ini menjadi arsip privat
-   `TrafficLens-dev`; repo publik `TrafficLens` berisi versi terakhir tanpa riwayat. Skrip
-   dan langkahnya sudah siap di rencana repo publik (hanya di repo arsip), belum
-   dijalankan.
+4. **Memasang login di Vercel.** Ikuti [langkah login](langkah_login.md): isi Environment
+   Variables dulu, lalu perbarui repo publik, lalu kerjakan daftar periksanya.
 5. **Tracking (opsional)** untuk menghitung kendaraan unik atau arus. Skrip
    eksperimennya masih mengharuskan GPU (`device=0`), dan `coba_tracking.py`
    masih menuliskan jumlah frame 9187 secara langsung.
@@ -274,6 +278,7 @@ Dicatat supaya porsinya bisa dihitung setelah dosen menjelaskan caranya.
 | Bagian | Alat |
 |---|---|
 | Prototipe UI di `web/` (commit `c14789e`) | GPT |
+| Login: `web/middleware.js`, `web/api/`, halaman login, `buat_hash.py`, dan tesnya | Claude Code |
 | Tampilan web W6, deteksi di browser, `ekspor_web.py`, `banding_web.py`, dan tesnya | Claude Code |
 | Kode dan dokumen lain yang commit-nya berbaris `Co-Authored-By` | Claude Code |
 

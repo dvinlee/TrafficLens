@@ -1,10 +1,10 @@
 # Tampilan web TrafficLens
 
-Situs statis delapan halaman dalam dua bagian menu, ditambah jendela Tentang:
+Halaman login, lalu delapan halaman dalam dua bagian menu dan jendela Tentang:
 
 | Bagian | Halaman | Pita di atas halaman |
 |---|---|---|
-| **Mode Simulasi** (hasil penelitian) | Dashboard, Kendali, Simulasi, Prediksi, Kendali Operator | kuning, "SIMULASI" |
+| **Mode Simulasi** (hasil penelitian) | Dashboard, Kendali, Simulasi, Prediksi, Kendali Operator (akun operator saja) | kuning, "SIMULASI" |
 | **Mode Langsung** (deteksi nyata) | Deteksi Klip, Video Sendiri, Kamera Langsung | biru, "DETEKSI NYATA" |
 
 Di Mode Langsung yang nyata hanya deteksi dan hitungan kendaraannya. Deteksi Klip memutar
@@ -20,7 +20,8 @@ Dari folder utama proyek:
 python -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-Buka http://127.0.0.1:8000. `index.html` juga bisa dibuka langsung sebagai berkas: semua
+Buka http://127.0.0.1:8000. Tanpa server login, halamannya memakai **mode demo**: pilihan
+tampilan pengguna atau operator, tanpa password. `index.html` juga bisa dibuka langsung sebagai berkas: semua
 halaman tampil, tetapi Video Sendiri dan Kamera Langsung tidak bisa mendeteksi, dan Deteksi
 Klip memutar replay kotak sebagai ganti video YouTube.
 
@@ -89,12 +90,27 @@ Bedanya, tiap lengan boleh memakai kamera (`js/kamera.js`).
   Jadi HP belum bisa memakainya lewat alamat jaringan lokal seperti `http://192.168.x.x`.
 - **CCTV publik tidak didukung.** Alasannya ditulis di halaman.
 
-## Peran dan Kendali Operator
+## Login dan Kendali Operator
 
-Halaman Kendali Operator muncul di menu setelah peran "Operator" dipilih di bilah
-samping. Peran ini bukan login dan tidak melindungi apa pun. Angka di halaman itu
-dihitung di browser sebagai percobaan, bukan hasil W4. Catatan tindakannya hanya
-tersimpan di browser yang dipakai.
+Di Vercel, seluruh situs ada di balik login. **Autentikasi prototipe: dua akun dummy, tanpa
+pendaftaran dan database.** Cara memasangnya ada di [langkah login](../docs/langkah_login.md).
+
+| Akun | Peran | Yang bisa dibuka |
+|---|---|---|
+| `pengguna` | `user` | Mode Simulasi dan Mode Langsung |
+| `operator` | `admin` | Ditambah Kendali Operator |
+
+- **Pemeriksaannya di server.** `middleware.js` berjalan sebelum setiap berkas dikirim. Tanpa
+  sesi, yang terbuka hanya berkas di daftar `TERBUKA` (`api/_inti.js`). `js/operator.js`, yang
+  memuat seluruh halaman Kendali Operator, ditolak untuk akun `pengguna`.
+- **Yang terlindungi** adalah akses ke situsnya, password, dan secret. **Yang tetap publik**
+  adalah kode dan data di repo GitHub, termasuk `js/operator.js`. Tidak ada aksi operator di
+  server: kendalinya simulasi di browser masing-masing.
+- **Mode demo** hanya ada di `file://`, `localhost`, dan `127.0.0.1` saat server login tidak
+  ada. Di alamat lain, server yang gagal menghasilkan pesan galat, bukan mode demo.
+
+Angka di Kendali Operator dihitung di browser sebagai percobaan, bukan hasil W4. Catatan
+tindakannya hanya tersimpan di browser yang dipakai.
 
 Aturan controller di `js/kendali.js` adalah salinan dari `src/controller.py` dan
 `src/simulation.py`. Ubah Python-nya dulu, lalu jalankan `tests/test_kendali_js.py`
@@ -112,18 +128,21 @@ python ekspor_web.py model    # model ONNX; hanya kalau yolo11n.pt diganti
 
 ## Deploy ke Vercel
 
-**Jangan deploy dulu.** Halaman Video Sendiri memuat model berlisensi AGPL-3.0, jadi kode
-sumbernya harus bisa dibuka pengunjung. Deploy menunggu konfirmasi pemilik proyek bahwa
-repo sudah publik.
+Vercel men-deploy dari [repo publik](https://github.com/dvinlee/TrafficLens), bukan dari repo
+arsip. Halaman Video Sendiri memuat model berlisensi AGPL-3.0, jadi kode sumbernya harus bisa
+dibuka pengunjung; tautannya ada di halaman login dan jendela Tentang.
 
-Pilih root directory `web`, framework "Other", tanpa perintah build. Semua path
+Root directory `web`, framework "Other", tanpa perintah build dan tanpa pustaka tambahan.
+Login membutuhkan tiga Environment Variables; selama kosong, semua orang ditolak. Semua path
 relatif. Satu-satunya situs lain yang dihubungi adalah YouTube, dari halaman Deteksi Klip.
 
 ## Berkas
 
 | Lokasi | Isi |
 |---|---|
-| `index.html`, `style.css` | Kerangka halaman dan gaya |
+| `index.html`, `login.html`, `style.css` | Kerangka halaman, halaman login, dan gaya |
+| `middleware.js`, `api/` | Login dan pembatasan akses, dijalankan Vercel; aturannya di `api/_inti.js` |
+| `package.json`, `js/package.json` | Penanda jenis modul JavaScript, tanpa pustaka |
 | `js/` | Navigasi, isi halaman, persimpangan, grafik, mode operator, dan deteksi di browser |
 | `sw.js` | Menambah header isolasi untuk beberapa utas CPU; tidak menyimpan apa pun |
 | `model/`, `pustaka/` | YOLO11n ONNX (AGPL-3.0) dan ONNX Runtime Web 1.31.1 (MIT) |

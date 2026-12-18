@@ -35,13 +35,13 @@ Batasan yang berlaku di semua bagian:
 
 ## 2. Peran
 
-Aplikasi tidak memakai login dan semua halaman terbuka. Dua peran berikut hanya
-pilihan tampilan (fitur S1). Kendali simpang virtual ada di halaman Kendali Operator.
+Situs yang di-deploy memakai login dengan dua akun dummy (fitur S1, bagian 4.9). Kendali
+simpang virtual ada di halaman Kendali Operator.
 
-| Peran | Contoh | Dapat mengakses |
-|---|---|---|
-| Operator | Petugas Dishub | Semua halaman, termasuk kendali simpang virtual |
-| Pengguna umum | Pengendara | Semua halaman kecuali kendali simpang virtual |
+| Akun | Peran | Contoh | Dapat mengakses |
+|---|---|---|---|
+| `operator` | `admin` | Petugas Dishub | Semua halaman, termasuk kendali simpang virtual |
+| `pengguna` | `user` | Pengendara | Semua halaman kecuali kendali simpang virtual |
 
 ## 3. Daftar fitur
 
@@ -54,13 +54,13 @@ pilihan tampilan (fitur S1). Kendali simpang virtual ada di halaman Kendali Oper
 | W3 | Kalibrasi dan pengujian | Parameter ditentukan hanya dari klip kalibrasi, dikunci, lalu diuji pada klip uji |
 | W4 | Simulasi simpang virtual | Lampu adaptif dibandingkan dengan lampu tetap terbaik (pembanding utama) dan lampu tetap 30 detik (acuan tambahan); ketiganya menerima kedatangan yang sama persis, dan rata-rata tunggu serta sisa antreannya ditampilkan |
 | W5 | Prediksi kepadatan pada data sintetis | Galat prediksi dan galat tebakan "sama seperti kemarin" ditampilkan berdampingan; seed yang sama menghasilkan data yang sama |
-| W6 | Tampilan web statis (`web/`) | Deteksi, simulasi (W4), dan prediksi (W5) tampil; label "SIMULASI" dan "DATA SINTETIS" ada di setiap halaman terkait. Hasil W1 sampai W3 ada di laporan, tidak di web |
+| W6 | Tampilan web (`web/`) | Deteksi, simulasi (W4), dan prediksi (W5) tampil; label "SIMULASI" dan "DATA SINTETIS" ada di setiap halaman terkait. Hasil W1 sampai W3 ada di laporan, tidak di web |
 
 ### Sebaiknya
 
 | Kode | Fitur |
 |---|---|
-| S1 | Pilihan peran operator dan pengguna umum, tanpa password |
+| S1 | Login dengan dua akun dummy, pengguna dan operator; peran diperiksa di server |
 | S2 | Peta titik "Simpang Contoh 1..n". **Dilewati**: butuh internet, dan datanya hanya satu titik |
 | S3 | Mode Otomatis/Manual pada simpang virtual, termasuk tampilan rekomendasi sistem dan batas hijau minimum/maksimum |
 | S4 | Override hijau sementara |
@@ -283,14 +283,15 @@ disesuaikan agar prediksi menang.
 
 ### 4.6 Tampilan web dan label (W6)
 
-Tampilan utamanya adalah situs statis di `web/` (HTML, CSS, JavaScript tanpa
-pustaka luar). Rancangannya berasal dari prototipe UI yang dibuat dengan GPT. Semua
+Tampilan utamanya ada di `web/` (HTML, CSS, JavaScript tanpa pustaka luar). Satu-satunya
+bagian server adalah login (bagian 4.9). Rancangannya berasal dari prototipe UI yang dibuat dengan GPT. Semua
 angka hasil dibaca dari berkas yang diekspor `ekspor_web.py`. Pengecualiannya dua:
 halaman Video Sendiri dan Kamera Langsung menjalankan YOLO di browser (bagian 4.8), dan Kendali Operator
 menghitung percobaannya sendiri.
 
 | Halaman | Isi | Label wajib |
 |---|---|---|
+| Login | Nama akun dan password, atau pilihan mode demo di komputer sendiri | "Autentikasi prototipe: dua akun dummy, tanpa pendaftaran dan database" |
 | Dashboard | Simpang virtual varian B yang bergerak, ringkasan hasil | **SIMULASI** |
 | Deteksi Klip | 15 detik pertama tiap klip: video asli, replay kotak YOLO yang sudah diproses, hitungan, S, tingkat | "Bukan ukuran akurasi", kredit video |
 | Video Sendiri | Simpang Langsung: deteksi 2 sampai 4 video unggahan di browser dan lampu simulasinya (bagian 4.8) | **PERCOBAAN**, "Bukan ukuran akurasi", "Deteksi nyata; lampu simulasi; tingkat kepadatan perkiraan, belum andal" |
@@ -298,14 +299,14 @@ menghitung percobaannya sendiri.
 | Kendali | Aturan varian B, pembanding A, contoh keputusan | **SIMULASI**, **ASUMSI** |
 | Simulasi | Putar ulang satu jam simulasi, pilihan beban dan lampu | **SIMULASI**, **ASUMSI** |
 | Prediksi | Hasil W5 | **DATA SINTETIS**, **DATA CONTOH** |
-| Kendali Operator | Mode Otomatis/Manual, override, batas hijau, dan catatan tindakan; hanya untuk peran Operator | **SIMULASI**, **PERCOBAAN** |
+| Kendali Operator | Mode Otomatis/Manual, override, batas hijau, dan catatan tindakan; hanya untuk akun operator | **SIMULASI**, **PERCOBAAN** |
 
 - **Dua bagian menu** (keputusan pemilik proyek, 17 Desember 2026). "Mode Simulasi", hasil
   penelitian: Dashboard, Kendali, Simulasi, Prediksi, Kendali Operator. "Mode Langsung",
   deteksi nyata: Deteksi Klip, Video Sendiri, Kamera Langsung. Tiap halaman
   diawali pita kuning "SIMULASI" atau biru "DETEKSI NYATA". Pita biru menyatakan bahwa
   yang nyata hanya deteksi dan hitungannya; lampu dan rekomendasinya tetap simulasi.
-  Dashboard tetap halaman pembuka.
+  Dashboard tetap halaman pembuka setelah login.
 - **Evaluasi tidak tampil di web.** Keputusan pemilik proyek, 17 Desember 2026: hasil W1
   sampai W3 dan uji konsistensi disajikan di laporan dan slide. Angkanya tetap diekspor ke
   `hasil/evaluasi/ringkasan.json`. Halaman Deteksi Klip dan jendela Tentang menyebut bahwa
@@ -353,15 +354,14 @@ Keputusan pemilik proyek, 17 Desember 2026:
   dan klip penuh tidak masuk git. Video tidak diburamkan; alasannya, dan cara mengubah tampilan
   satu klip, ada di [sumber data](sumber_data/README.md).
 
-**Deploy.** `web/` di-deploy ke Vercel (paket Hobby) sebagai situs statis dengan root
-directory `web/`, tanpa langkah build. Deploy menunggu konfirmasi pemilik proyek bahwa
-repo sudah publik, karena model YOLO11n di `web/` berlisensi AGPL-3.0. Semua path relatif, sehingga situs yang sama
-juga berjalan lewat `python -m http.server`.
+**Deploy.** `web/` di-deploy ke Vercel (paket Hobby) dari repo publik, dengan root directory
+`web/` dan tanpa langkah build. Repo harus publik karena model YOLO11n di `web/` berlisensi
+AGPL-3.0. Semua path relatif, sehingga situs yang sama juga berjalan lewat
+`python -m http.server`, dalam mode demo.
 
 ### 4.7 Fitur Sebaiknya dan Kalau sempat
 
-- **Peran (S1):** tombol "Pilih peran (simulasi)" tanpa password. Halamannya
-  menyatakan bahwa ini bukan login sungguhan dan semua data tetap bisa dibuka.
+- **Login dan peran (S1):** bagian 4.9. Menggantikan tombol "Pilih peran (simulasi)".
 - **Peta (S2):** dilewati.
 - **Mode manual di browser (S3, S4):** aturan controller disalin ke JavaScript.
   Ini pengecualian dari aturan "logika tidak ditulis ulang", hanya untuk mode manual,
@@ -451,6 +451,37 @@ simulasi. Keputusan pemilik proyek, 17 Desember 2026.
 - **Belum dikerjakan:** mencoba kamera sungguhan, termasuk kamera HP lewat HTTPS, dan saran batas lama video dari
   pengukuran di komputer tanpa GPU (tahap 4d).
 
+### 4.9 Login (S1)
+
+**Autentikasi prototipe: dua akun dummy, tanpa pendaftaran dan database.** Cara memasangnya
+ada di [langkah login](langkah_login.md).
+
+- **Password** tidak ada di repo. Yang disimpan adalah hash scrypt (N = 32768, r = 8, p = 3)
+  di Environment Variables Vercel, dibuat pemilik proyek dengan `buat_hash.py`.
+- **API:** `/api/login` memeriksa password dan memberi cookie sesi, `/api/logout` menghapusnya,
+  dan `/api/me` mengembalikan akun dan perannya. Login dan logout hanya diterima dari halaman
+  situs ini sendiri.
+- **Cookie sesi** bertanda HttpOnly, Secure, dan SameSite=Lax, ditandatangani HMAC-SHA256 dengan
+  secret dari Environment Variables, dan berlaku 8 jam.
+- **Pembatasan akses** ada di `web/middleware.js`, yang berjalan sebelum setiap berkas dikirim.
+  Daftarnya berisi yang terbuka, jadi berkas baru tertutup dengan sendirinya. `js/operator.js`
+  dijawab 403 untuk akun `pengguna`.
+- **Batas percobaan:** 5 kali gagal per alamat IP dalam 10 menit. Hitungannya di memori server,
+  jadi bisa berbeda antar-instance; aturan Firewall Vercel menjadi batas kedua.
+- **Kalau pengaturannya kosong atau salah,** semua orang ditolak.
+- **Mode demo** hanya aktif kalau halaman dibuka sebagai berkas atau di `localhost` tanpa server
+  login. Labelnya "MODE DEMO, tanpa server: bukan login".
+
+| Terlindungi | Tetap publik |
+|---|---|
+| Akses ke situs yang di-deploy | Kode dan data di repo GitHub, termasuk `operator.js` |
+| Halaman Kendali Operator di situs itu | Isi halaman itu kalau repo dijalankan sendiri |
+| Password dan secret | Nama kedua akun |
+
+Batasnya: logout hanya menghapus cookie di browser itu, sehingga salinan cookie tetap berlaku
+sampai 8 jam. Tidak ada aksi operator yang dikirim ke server, karena kendalinya simulasi di
+browser masing-masing.
+
 ## 5. Struktur
 
 ### Modul baru di `src/`
@@ -506,7 +537,9 @@ yang sudah ada dipakai tanpa mengubah perilakunya.
 | `web/js/klip.js` | Pemutar YouTube, video situs, dan replay kotak di halaman Deteksi Klip |
 | `web/js/simpang.js` | Animasi persimpangan dan pemutar waktu |
 | `web/js/kendali.js` | Salinan aturan varian B dan antrean; dijaga `tests/test_kendali_js.py` |
-| `web/js/operator.js` | Halaman Kendali Operator, peran, dan catatan tindakan |
+| `web/js/operator.js` | Seluruh halaman Kendali Operator dan catatan tindakan; hanya dikirim ke akun operator |
+| `web/login.html`, `web/js/login.js`, `web/js/sesi.js` | Halaman login, sesi yang sedang aktif, dan mode demo |
+| `web/middleware.js`, `web/api/` | Login dan pembatasan akses di server; dijaga `tests/test_login.py` |
 | `web/js/sendiri.js` | Halaman Video Sendiri dan Kamera Langsung: sumber, ROI, dan isian tiap lengan |
 | `web/js/kamera.js` | Menyalakan dan mematikan kamera |
 | `web/js/langsung.js`, `web/js/langsung_inti.js` | Mode Simpang Langsung; intinya dijaga `tests/test_langsung_js.py` |
@@ -595,7 +628,8 @@ Kecuali disebutkan lain, angka di bawah adalah titik awal, bukan hasil pengukura
 
 | No | Hal | Keputusan | Keterangan |
 |---|---|---|---|
-| 10 | Login | Tidak ada password; peran hanya pilihan tampilan | Ditandai sebagai simulasi |
+| 10 | Login | Dua akun dummy, diperiksa di server; seluruh situs di balik login | Diputuskan pemilik proyek 17 Desember 2026, menggantikan pilihan peran tanpa password |
+| 10a | Lama sesi dan batas percobaan | 8 jam; 5 kali gagal per 10 menit per IP | Diputuskan pemilik proyek 18 Desember 2026 |
 | 11 | Lama override sementara | Satu fase, lalu kembali otomatis | |
 | 12 | Rentang batas hijau | 10 sampai 120 detik, bawaan tetap 15 dan 60 | Kebijakan prototipe, bukan standar |
 | 13 | Jalannya simulasi di halaman kendali | Maju satu fase setiap kali tombol ditekan | |

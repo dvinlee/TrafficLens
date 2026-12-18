@@ -70,7 +70,7 @@ gambar/frame (BGR)
 
 Dikembangkan di Windows 11 dengan Python 3.12, GPU NVIDIA RTX 3050 Laptop, dan
 torch 2.15.0+cu134. Hanya tampilan di `web/` yang di-deploy
-(Vercel, situs statis); program Python dijalankan lokal.
+(Vercel, dengan login untuk dua akun dummy); program Python dijalankan lokal.
 
 ## Menjalankan
 
@@ -82,6 +82,8 @@ memutar video k01 sampai k03 dari YouTube; tanpa itu halamannya menampilkan repl
 ```powershell
 python -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
+
+Di komputer sendiri tidak ada server login, jadi halamannya memakai mode demo tanpa password.
 
 Lalu buka http://127.0.0.1:8000. `web/index.html` juga bisa dibuka langsung sebagai berkas,
 tanpa deteksi di browser dan tanpa pemutar YouTube. Setelah hasil atau `data/klip/sumber.json` berubah,
@@ -178,8 +180,9 @@ klip yang sama.
 
 | Berkas | Isi |
 |---|---|
-| [web/](web/README.md) | Tampilan utama: situs statis delapan halaman, termasuk deteksi video unggahan dan kamera di browser |
+| [web/](web/README.md) | Tampilan utama: login dan delapan halaman, termasuk deteksi video unggahan dan kamera di browser |
 | [ekspor_web.py](ekspor_web.py) | Ekspor hasil, kotak deteksi, video k04, dan model ONNX ke `web/` |
+| [buat_hash.py](buat_hash.py) | Buat hash password dan secret untuk [login di Vercel](docs/langkah_login.md) |
 | [banding_web.py](banding_web.py) | Bandingkan hitungan deteksi browser dengan Python |
 | [app.py](app.py) | Deteksi langsung pada klip (Streamlit, cadangan) |
 | [jalankan_klip.py](jalankan_klip.py) | Proses satu klip lewat terminal |
@@ -266,6 +269,8 @@ klip, gambar uji, font, dan pustaka punya pemilik dan ketentuan sendiri; lihat
   pengguna dan ambangnya dari klip lain, jadi belum dikalibrasi untuk kamera itu. Video
   juga tidak bereaksi pada lampu simulasinya, jadi halaman itu tidak bisa menunjukkan
   lampu mana yang lebih baik.
+- **Login hanya prototipe.** Ada dua akun dummy, tanpa pendaftaran dan database. Login
+  membatasi akses ke situs, bukan ke kode dan data, karena keduanya publik di GitHub.
 - **Hitungan bersifat sesaat per frame.** Kendaraan tidak dilacak antar-frame,
   jadi hasilnya bukan jumlah kendaraan unik atau arus.
 - **Video yang rusak di tengah** hanya diproses sampai bagian yang rusak, tanpa

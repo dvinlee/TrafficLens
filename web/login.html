@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk | TrafficLens</title>
+  <meta name="description" content="Prototipe pemantau kepadatan lalu lintas. Simulasi, bukan pengendali lampu sungguhan.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0b1013">
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="halaman-login">
+  <main class="login">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="brand-teks"><strong>TrafficLens</strong><small>Simulasi lampu adaptif</small></span>
+    </div>
+    <div class="panel">
+      <h1>Masuk</h1>
+      <p class="subheading">Autentikasi prototipe: dua akun dummy, tanpa pendaftaran dan database.</p>
+      <p class="galat" id="loginPesan" role="alert" hidden></p>
+      <form id="loginForm" method="post" action="api/login">
+        <label for="loginAkun">Nama akun</label>
+        <input id="loginAkun" name="akun" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required>
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="200" required>
+        <button class="btn btn-primary" id="loginTombol" type="submit">Masuk</button>
+      </form>
+      <div id="loginDemo" hidden>
+        <p class="kotak-info peringatan"><strong>MODE DEMO, tanpa server: bukan login.</strong> Halaman ini dibuka di komputer sendiri, jadi tidak ada password yang diperiksa. Pilih tampilan yang ingin dilihat.</p>
+        <div class="tombol-baris"><button class="btn btn-primary" type="button" data-demo="pengguna">Lihat sebagai pengguna</button><button class="btn btn-primary" type="button" data-demo="operator">Lihat sebagai operator</button></div>
+      </div>
+      <noscript><p class="galat">Halaman ini membutuhkan JavaScript.</p></noscript>
+    </div>
+    <p class="catatan">Proyek mahasiswa. Lampu dan antreannya <strong>simulasi</strong>, bukan pengendali lampu sungguhan. Kode programnya berlisensi AGPL-3.0: <a href="https://github.com/dvinlee/TrafficLens" rel="noopener" target="_blank">buka kode sumber di GitHub</a>.</p>
+  </main>
+  <script src="js/sesi.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

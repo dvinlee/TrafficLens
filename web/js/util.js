@@ -25,16 +25,18 @@ const isi = (id, html) => { ambil(id).innerHTML = html; };
 // Halaman yang dibuka sebagai berkas (file://) tidak boleh membaca JSON, jadi di sana
 // datanya diambil dari salinannya, data/<nama>.js, yang mengisi dataLuring.
 const simpanan = {}, dataLuring = {};
-const muatLuring = nama => new Promise((terima, tolak) => {
+const muatSkrip = alamat => new Promise((terima, tolak) => {
   const s = document.createElement("script");
-  s.onload = () => terima(dataLuring[nama]);
-  s.onerror = () => tolak(new Error(`data/${nama}.js tidak ditemukan`));
-  s.src = `data/${nama}.js`;
+  s.onload = terima;
+  s.onerror = () => tolak(new Error(`${alamat} gagal dimuat`));
+  s.src = alamat;
   document.head.append(s);
 });
+const muatLuring = nama => muatSkrip(`data/${nama}.js`).then(() => dataLuring[nama]);
 function muat(nama) {
   if (!simpanan[nama]) {
     simpanan[nama] = location.protocol === "file:" ? muatLuring(nama) : fetch(`data/${nama}.json`).then(r => {
+      if (r.status === 401) location.replace(`login.html${location.hash}`); // sesinya habis
       if (!r.ok) throw new Error(`data/${nama}.json tidak ditemukan`);
       return r.json();
     });
