@@ -214,15 +214,37 @@ def test_without_login_only_the_login_page_opens(server):
         assert answer.getheader("Cache-Control") == "no-store" and answer.text == b""
 
 
+# Kendali Operator, Video Sendiri, dan Kamera Langsung. Deteksi Klip memakai berkas biasa.
+ADMIN_ONLY = ["/js/operator.js", "/js/sendiri.js", "/js/kamera.js", "/js/langsung.js", "/js/langsung_inti.js",
+              "/js/mesin.js", "/js/deteksi_inti.js", "/js/deteksi_kerja.js", "/sw.js", "/model/yolo11n.onnx",
+              "/pustaka/ort.wasm.min.js", "/pustaka/ort-wasm-simd-threaded.mjs", "/pustaka/ort-wasm-simd-threaded.wasm",
+              "/pustaka/LICENSE"]
+FOR_EVERYONE = ["/", "/js/utama.js", "/js/kendali.js", "/js/klip.js", "/js/halaman.js", "/data/simulasi.json",
+                "/data/deteksi.json", "/data/klip.json", "/media/k04.mp4"]
+
+
 def test_only_admin_gets_the_operator_page(server):
     user, admin = server.cookie("pengguna"), server.cookie("operator")
-    for path in ("/", "/js/utama.js", "/js/kendali.js", "/data/simulasi.json"):
-        assert server.ask("GET", path, cookie=user).status == server.ask("GET", path, cookie=admin).status == 200
+    for path in FOR_EVERYONE:
+        assert server.ask("GET", path, cookie=user).status == server.ask("GET", path, cookie=admin).status == 200, path
     assert server.ask("GET", "/js/operator.js", cookie=admin).status == 200
     refused = server.ask("GET", "/js/operator.js", cookie=user)
     assert refused.status == 403 and b"ISI_OPERATOR" not in refused.text
     for path in ("/js/%6fperator.js", "/js/OPERATOR.js", "/js/operator.js/", "/js/operator.js?x=1", "/js//operator.js",
                  "/js/%256fperator.js", "/js/x/..%2foperator.js", "/js%5coperator.js", "/%"):
+        assert server.ask("GET", path, cookie=user).status in (400, 403), path
+
+
+def test_only_admin_gets_live_detection(server):
+    """Video Sendiri dan Kamera Langsung: skrip, pekerja, model, dan pustaka WASM ditolak di server."""
+    user, admin = server.cookie("pengguna"), server.cookie("operator")
+    for path in ADMIN_ONLY:
+        assert server.ask("GET", path, cookie=admin).status == 200, path
+        refused = server.ask("GET", path, cookie=user)
+        assert refused.status == 403 and refused.text == "Hanya untuk akun operator".encode(), path
+        assert server.ask("GET", path).status == 401, path
+    for path in ("/model", "/pustaka/", "/MODEL/yolo11n.onnx", "/Pustaka/ort.wasm.min.js", "/js/Sendiri.js",
+                 "/model/%79olo11n.onnx", "/js/x/..%2fkamera.js", "/pustaka//LICENSE", "/sw.js/"):
         assert server.ask("GET", path, cookie=user).status in (400, 403), path
 
 

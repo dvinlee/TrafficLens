@@ -162,7 +162,13 @@ export async function saya(request, env) {
 // Yang tidak tertulis di sini butuh login. Berkas baru jadi tertutup dengan sendirinya.
 const TERBUKA = new Set(["/login.html", "/js/login.js", "/js/sesi.js", "/style.css", "/ikon.svg",
   "/fonts/dm-sans-latin.woff2", "/fonts/space-grotesk-latin.woff2", "/api/login", "/api/logout", "/api/me"]);
-const KHUSUS_ADMIN = new Set(["/js/operator.js"]);
+// Hanya untuk akun operator: Kendali Operator, lalu Video Sendiri dan Kamera Langsung (skrip
+// halamannya, pekerja deteksi, service worker, model YOLO, dan pustaka ONNX Runtime-nya).
+// Deteksi Klip tidak memakai satu pun, karena kotaknya sudah dihitung sebelumnya.
+const KHUSUS_ADMIN = new Set(["/js/operator.js", "/js/sendiri.js", "/js/kamera.js", "/js/langsung.js",
+  "/js/langsung_inti.js", "/js/mesin.js", "/js/deteksi_inti.js", "/js/deteksi_kerja.js", "/sw.js"]);
+const FOLDER_ADMIN = ["/model", "/pustaka"];
+const khususAdmin = jalur => KHUSUS_ADMIN.has(jalur) || FOLDER_ADMIN.some(f => jalur === f || jalur.startsWith(`${f}/`));
 
 // Response kalau ditolak, atau undefined kalau boleh diteruskan.
 export function jaga(request, env) {
@@ -180,6 +186,6 @@ export function jaga(request, env) {
     if (!halaman) return tolak(401, "Perlu login");
     return new Response(null, { status: 302, headers: { location: new URL("/login.html", request.url).href, "cache-control": "no-store" } });
   }
-  if (KHUSUS_ADMIN.has(jalur.toLowerCase().replace(/\/+$/, "")) && sesi.peran !== "admin") return tolak(403, "Hanya untuk akun operator");
+  if (khususAdmin(jalur.toLowerCase().replace(/\/+$/, "")) && sesi.peran !== "admin") return tolak(403, "Hanya untuk akun operator");
   return undefined;
 }

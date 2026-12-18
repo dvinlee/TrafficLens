@@ -157,11 +157,12 @@ Sudah selesai:
   termasuk mode operator, override, dan catatan tindakan (S3, S4, S7).
 - Repo publik dan deploy pertama ke Vercel (17 Desember 2026), versi tanpa login.
 - Login dua akun dummy dengan pemeriksaan di server (S1). Diuji di Chrome dengan server tiruan
-  (`tests/server_tiruan.mjs`), **belum di Vercel**.
+  (`tests/server_tiruan.mjs`), **belum di Vercel**. Video Sendiri dan Kamera Langsung hanya
+  untuk akun operator, diperiksa di server seperti Kendali Operator (18 Desember 2026).
 - Tampilan web bertema ruang kendali dengan simpang animasi dari data simulasi.
 - Halaman Evaluasi dikeluarkan dari web. Hasil W1 sampai W3 dan uji konsistensi
   disajikan di laporan dan slide; ringkasannya di `hasil/evaluasi/ringkasan.json`.
-- 425 tes, semuanya lulus (61 di antaranya membutuhkan Node.js).
+- 427 tes, semuanya lulus (62 di antaranya membutuhkan Node.js).
 
 Hasil pengujian (laporan lengkap (hanya di repo arsip)):
 

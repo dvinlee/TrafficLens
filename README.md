@@ -94,7 +94,7 @@ python ekspor_web.py data
 python ekspor_web.py video
 ```
 
-**Video Sendiri.** Halaman ini menjalankan YOLO11n langsung di browser pada 2 sampai 4
+**Video Sendiri** (akun operator saja, seperti Kamera Langsung). Halaman ini menjalankan YOLO11n langsung di browser pada 2 sampai 4
 video unggahan, lalu menampilkannya sebagai "Simpang Langsung": video berkotak YOLO
 diputar berdampingan, hitungannya menjadi kedatangan untuk antrean simulasi (model yang
 sama dengan simulasi simpang virtual), dan antrean itu menggerakkan lampu varian B. Videonya tidak

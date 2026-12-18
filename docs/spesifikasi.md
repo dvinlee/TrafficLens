@@ -40,8 +40,8 @@ simpang virtual ada di halaman Kendali Operator.
 
 | Akun | Peran | Contoh | Dapat mengakses |
 |---|---|---|---|
-| `operator` | `admin` | Petugas Dishub | Semua halaman, termasuk kendali simpang virtual |
-| `pengguna` | `user` | Pengendara | Semua halaman kecuali kendali simpang virtual |
+| `operator` | `admin` | Petugas Dishub | Semua halaman, termasuk kendali simpang virtual, Video Sendiri, dan Kamera Langsung |
+| `pengguna` | `user` | Pengendara | Mode Simulasi tanpa Kendali Operator, dan Deteksi Klip |
 
 ## 3. Daftar fitur
 
@@ -294,8 +294,8 @@ menghitung percobaannya sendiri.
 | Login | Nama akun dan password, atau pilihan mode demo di komputer sendiri | "Autentikasi prototipe: dua akun dummy, tanpa pendaftaran dan database" |
 | Dashboard | Simpang virtual varian B yang bergerak, ringkasan hasil | **SIMULASI** |
 | Deteksi Klip | 15 detik pertama tiap klip: video asli, replay kotak YOLO yang sudah diproses, hitungan, S, tingkat | "Bukan ukuran akurasi", kredit video |
-| Video Sendiri | Simpang Langsung: deteksi 2 sampai 4 video unggahan di browser dan lampu simulasinya (bagian 4.8) | **PERCOBAAN**, "Bukan ukuran akurasi", "Deteksi nyata; lampu simulasi; tingkat kepadatan perkiraan, belum andal" |
-| Kamera Langsung | Simpang Langsung dengan webcam atau kamera HP, bisa digabung dengan video unggahan (bagian 4.8) | Sama dengan Video Sendiri |
+| Video Sendiri | Simpang Langsung: deteksi 2 sampai 4 video unggahan di browser dan lampu simulasinya (bagian 4.8); hanya untuk akun operator | **PERCOBAAN**, "Bukan ukuran akurasi", "Deteksi nyata; lampu simulasi; tingkat kepadatan perkiraan, belum andal" |
+| Kamera Langsung | Simpang Langsung dengan webcam atau kamera HP, bisa digabung dengan video unggahan (bagian 4.8); hanya untuk akun operator | Sama dengan Video Sendiri |
 | Kendali | Aturan varian B, pembanding A, contoh keputusan | **SIMULASI**, **ASUMSI** |
 | Simulasi | Putar ulang satu jam simulasi, pilihan beban dan lampu | **SIMULASI**, **ASUMSI** |
 | Prediksi | Hasil W5 | **DATA SINTETIS**, **DATA CONTOH** |
@@ -303,7 +303,8 @@ menghitung percobaannya sendiri.
 
 - **Dua bagian menu** (keputusan pemilik proyek, 17 Desember 2026). "Mode Simulasi", hasil
   penelitian: Dashboard, Kendali, Simulasi, Prediksi, Kendali Operator. "Mode Langsung",
-  deteksi nyata: Deteksi Klip, Video Sendiri, Kamera Langsung. Tiap halaman
+  deteksi nyata: Deteksi Klip, Video Sendiri, Kamera Langsung. Akun `pengguna` hanya melihat
+  Deteksi Klip di bagian ini (bagian 4.9). Tiap halaman
   diawali pita kuning "SIMULASI" atau biru "DETEKSI NYATA". Pita biru menyatakan bahwa
   yang nyata hanya deteksi dan hitungannya; lampu dan rekomendasinya tetap simulasi.
   Dashboard tetap halaman pembuka setelah login.
@@ -464,8 +465,15 @@ ada di [langkah login](langkah_login.md).
 - **Cookie sesi** bertanda HttpOnly, Secure, dan SameSite=Lax, ditandatangani HMAC-SHA256 dengan
   secret dari Environment Variables, dan berlaku 8 jam.
 - **Pembatasan akses** ada di `web/middleware.js`, yang berjalan sebelum setiap berkas dikirim.
-  Daftarnya berisi yang terbuka, jadi berkas baru tertutup dengan sendirinya. `js/operator.js`
-  dijawab 403 untuk akun `pengguna`.
+  Daftarnya berisi yang terbuka, jadi berkas baru tertutup dengan sendirinya.
+- **Halaman khusus operator:** Kendali Operator, Video Sendiri, dan Kamera Langsung. Untuk akun
+  `pengguna`, server menjawab 403 pada `js/operator.js`, skrip kedua halaman deteksi
+  (`sendiri.js`, `kamera.js`, `langsung.js`, `langsung_inti.js`, `mesin.js`, `deteksi_inti.js`,
+  `deteksi_kerja.js`), `sw.js`, model di `model/`, dan pustaka ONNX Runtime di `pustaka/`.
+  Halaman memuat skrip itu hanya setelah tahu yang masuk adalah operator. Menunya tidak
+  tampil untuk akun `pengguna`, dan alamat `#operator`, `#sendiri`, atau `#kamera` menampilkan
+  "Hanya untuk akun operator". Deteksi Klip tidak memakai berkas itu, karena kotaknya sudah
+  dihitung sebelumnya.
 - **Batas percobaan:** 5 kali gagal per alamat IP dalam 10 menit. Hitungannya di memori server,
   jadi bisa berbeda antar-instance; aturan Firewall Vercel menjadi batas kedua.
 - **Kalau pengaturannya kosong atau salah,** semua orang ditolak.
@@ -475,7 +483,7 @@ ada di [langkah login](langkah_login.md).
 | Terlindungi | Tetap publik |
 |---|---|
 | Akses ke situs yang di-deploy | Kode dan data di repo GitHub, termasuk `operator.js` |
-| Halaman Kendali Operator di situs itu | Isi halaman itu kalau repo dijalankan sendiri |
+| Kendali Operator, Video Sendiri, dan Kamera Langsung di situs itu | Isi halaman itu kalau repo dijalankan sendiri |
 | Password dan secret | Nama kedua akun |
 
 Batasnya: logout hanya menghapus cookie di browser itu, sehingga salinan cookie tetap berlaku
@@ -537,7 +545,7 @@ yang sudah ada dipakai tanpa mengubah perilakunya.
 | `web/js/klip.js` | Pemutar YouTube, video situs, dan replay kotak di halaman Deteksi Klip |
 | `web/js/simpang.js` | Animasi persimpangan dan pemutar waktu |
 | `web/js/kendali.js` | Salinan aturan varian B dan antrean; dijaga `tests/test_kendali_js.py` |
-| `web/js/operator.js` | Seluruh halaman Kendali Operator dan catatan tindakan; hanya dikirim ke akun operator |
+| `web/js/operator.js` | Seluruh halaman Kendali Operator dan catatan tindakan; hanya dikirim ke akun operator, seperti berkas Video Sendiri dan Kamera Langsung di bawah |
 | `web/login.html`, `web/js/login.js`, `web/js/sesi.js` | Halaman login, sesi yang sedang aktif, dan mode demo |
 | `web/middleware.js`, `web/api/` | Login dan pembatasan akses di server; dijaga `tests/test_login.py` |
 | `web/js/sendiri.js` | Halaman Video Sendiri dan Kamera Langsung: sumber, ROI, dan isian tiap lengan |
@@ -630,6 +638,7 @@ Kecuali disebutkan lain, angka di bawah adalah titik awal, bukan hasil pengukura
 |---|---|---|---|
 | 10 | Login | Dua akun dummy, diperiksa di server; seluruh situs di balik login | Diputuskan pemilik proyek 17 Desember 2026, menggantikan pilihan peran tanpa password |
 | 10a | Lama sesi dan batas percobaan | 8 jam; 5 kali gagal per 10 menit per IP | Diputuskan pemilik proyek 18 Desember 2026 |
+| 10b | Video Sendiri dan Kamera Langsung | Hanya untuk akun operator, diperiksa di server; akun pengguna hanya Mode Simulasi dan Deteksi Klip | Diputuskan pemilik proyek 18 Desember 2026 |
 | 11 | Lama override sementara | Satu fase, lalu kembali otomatis | |
 | 12 | Rentang batas hijau | 10 sampai 120 detik, bawaan tetap 15 dan 60 | Kebijakan prototipe, bukan standar |
 | 13 | Jalannya simulasi di halaman kendali | Maju satu fase setiap kali tombol ditekan | |

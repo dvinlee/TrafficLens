@@ -5,7 +5,7 @@ Halaman login, lalu delapan halaman dalam dua bagian menu dan jendela Tentang:
 | Bagian | Halaman | Pita di atas halaman |
 |---|---|---|
 | **Mode Simulasi** (hasil penelitian) | Dashboard, Kendali, Simulasi, Prediksi, Kendali Operator (akun operator saja) | kuning, "SIMULASI" |
-| **Mode Langsung** (deteksi nyata) | Deteksi Klip, Video Sendiri, Kamera Langsung | biru, "DETEKSI NYATA" |
+| **Mode Langsung** (deteksi nyata) | Deteksi Klip, Video Sendiri dan Kamera Langsung (keduanya akun operator saja) | biru, "DETEKSI NYATA" |
 
 Di Mode Langsung yang nyata hanya deteksi dan hitungan kendaraannya. Deteksi Klip memutar
 hasil YOLO yang sudah disimpan; Video Sendiri dan Kamera Langsung mendeteksi saat itu juga. Lampunya
@@ -97,12 +97,15 @@ pendaftaran dan database.** Cara memasangnya ada di [langkah login](../docs/lang
 
 | Akun | Peran | Yang bisa dibuka |
 |---|---|---|
-| `pengguna` | `user` | Mode Simulasi dan Mode Langsung |
-| `operator` | `admin` | Ditambah Kendali Operator |
+| `pengguna` | `user` | Mode Simulasi tanpa Kendali Operator, dan Deteksi Klip |
+| `operator` | `admin` | Semua halaman: ditambah Kendali Operator, Video Sendiri, dan Kamera Langsung |
 
 - **Pemeriksaannya di server.** `middleware.js` berjalan sebelum setiap berkas dikirim. Tanpa
-  sesi, yang terbuka hanya berkas di daftar `TERBUKA` (`api/_inti.js`). `js/operator.js`, yang
-  memuat seluruh halaman Kendali Operator, ditolak untuk akun `pengguna`.
+  sesi, yang terbuka hanya berkas di daftar `TERBUKA` (`api/_inti.js`). Berkas di daftar
+  `KHUSUS_ADMIN` dan folder `FOLDER_ADMIN` ditolak untuk akun `pengguna`: `js/operator.js`
+  (seluruh halaman Kendali Operator), skrip Video Sendiri dan Kamera Langsung, `sw.js`,
+  `model/`, dan `pustaka/`. `js/utama.js` baru memuat skrip itu setelah tahu yang masuk
+  adalah operator, dan untuk akun `pengguna` menghapus menu serta bagian halamannya.
 - **Yang terlindungi** adalah akses ke situsnya, password, dan secret. **Yang tetap publik**
   adalah kode dan data di repo GitHub, termasuk `js/operator.js`. Tidak ada aksi operator di
   server: kendalinya simulasi di browser masing-masing.

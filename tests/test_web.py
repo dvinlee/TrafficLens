@@ -277,13 +277,13 @@ def test_menu_has_two_separate_modes():
     assert "Lampu dan rekomendasinya tetap simulasi" in bands["langsung"]
     # klip tidak dideteksi saat itu juga, dan halamannya mengatakannya
     assert "sudah diproses sebelumnya" in page("deteksi")
-    assert 'if (!HALAMAN[nama]) nama = "dashboard";' in SCRIPTS["utama.js"]
+    assert 'if (!HALAMAN[nama]) nama = ganti ? ganti[1] : "dashboard";' in SCRIPTS["utama.js"]
 
 
 def test_menu_matches_pages():
     pages = re.findall(r'<section class="page" id="([a-z]+)">', HTML)
     assert pages == MODES["simulasi"] + MODES["langsung"]
-    assert re.findall(r'<a class="nav-item[^"]*" href="#([a-z]+)">', HTML) == pages
+    assert re.findall(r'<a class="nav-item[^"]*" href="#([a-z]+)"[^>]*>', HTML) == pages
     assert all(f"{p}: [" in SCRIPTS["utama.js"] for p in pages)
 
 
@@ -291,10 +291,35 @@ def test_operator_page_is_only_in_its_own_file():
     """Server menolak operator.js untuk akun pengguna, jadi isinya tidak boleh ada di berkas lain."""
     others = HTML + "".join(text for name, text in SCRIPTS.items() if name != "operator.js")
     assert "opBeban" not in others and 'href="#operator"' not in others and "js/operator.js" not in HTML
-    assert 'if (sesi.peran === "admin") { await muatSkrip("js/operator.js"); pasangOperator(); }' in SCRIPTS["utama.js"]
+    assert re.search(r'if \(sesi\.peran === "admin"\) \{\n.*SKRIP_OPERATOR.*\n.*\n.*\n    pasangOperator\(\);', SCRIPTS["utama.js"])
     assert "Pilih peran (simulasi)" not in HTML and "Autentikasi prototipe: dua akun dummy." in SCRIPTS["utama.js"]
     assert "PERCOBAAN, bukan hasil W4" in SCRIPTS["operator.js"]
     assert "bukan standar" in SCRIPTS["operator.js"]
+
+
+def test_live_detection_is_loaded_only_for_operator():
+    """Server menolak berkas Video Sendiri dan Kamera Langsung untuk akun pengguna (test_login.py), jadi
+    halaman baru memuatnya setelah tahu yang masuk adalah operator, dan Deteksi Klip tidak memakainya."""
+    main, core = SCRIPTS["utama.js"], (WEB / "api" / "_inti.js").read_text(encoding="utf-8")
+    admin = json.loads(re.search(r"const SKRIP_OPERATOR = (\[.*?\]);", main)[1])
+    assert admin == ["deteksi_inti", "mesin", "langsung_inti", "langsung", "kamera", "sendiri", "operator"]
+    loaded = re.findall(r'<script src="js/([a-z_]+)\.js"></script>', HTML)
+    # tiap skrip dimuat satu cara saja: index.html, khusus operator, halaman login, atau pekerja deteksi
+    assert sorted(loaded + admin + ["login", "deteksi_kerja"]) == sorted(p.stem for p in (WEB / "js").glob("*.js"))
+    guarded = re.search(r"const KHUSUS_ADMIN = new Set\(\[(.*?)\]\);", core, re.S)[1]
+    assert set(re.findall(r'"([^"]+)"', guarded)) == {f"/js/{n}.js" for n in admin + ["deteksi_kerja"]} | {"/sw.js"}
+    assert 'const FOLDER_ADMIN = ["/model", "/pustaka"];' in core
+    for name in ("halamanSendiri", "halamanKamera", "new Mesin", "SimpangLangsung", "bukaKamera", "pasangIsolasi"):
+        assert not any(name in SCRIPTS[f"{n}.js"] for n in loaded if n != "utama"), name
+    assert 'sendiri: ["Video Sendiri", () => halamanSendiri()], kamera: ["Kamera Langsung", () => halamanKamera()]' in main
+    # menu dan tautannya tersembunyi sampai sesinya diketahui, lalu dihapus untuk akun pengguna
+    for name in ("sendiri", "kamera"):
+        assert f'<a class="nav-item" href="#{name}" data-khusus-operator hidden>' in HTML
+    assert '<span data-khusus-operator hidden> Untuk deteksi yang berjalan saat itu juga, buka <a href="#sendiri">' in HTML
+    assert HTML.count('href="#sendiri"') == 2 and HTML.count('href="#kamera"') == 1
+    assert 'querySelectorAll("[data-khusus-operator], #sendiri, #kamera").forEach(e => e.remove())' in main
+    assert "Hanya untuk akun operator. ${ganti[0]} tidak tersedia untuk akun pengguna." in main
+    assert 'sendiri: ["Video Sendiri", "deteksi"], kamera: ["Kamera Langsung", "deteksi"]' in main
 
 
 def test_every_used_id_exists():

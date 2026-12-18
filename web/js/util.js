@@ -29,6 +29,7 @@ const muatSkrip = alamat => new Promise((terima, tolak) => {
   const s = document.createElement("script");
   s.onload = terima;
   s.onerror = () => tolak(new Error(`${alamat} gagal dimuat`));
+  s.async = false; // beberapa skrip sekaligus tetap dijalankan sesuai urutan dimuat
   s.src = alamat;
   document.head.append(s);
 });

@@ -43,8 +43,8 @@
         <div class="nav-grup langsung" data-mode="langsung" role="group" aria-labelledby="nav-langsung">
           <p class="nav-judul" id="nav-langsung">Mode Langsung<small>deteksi nyata</small></p>
           <a class="nav-item" href="#deteksi"><svg><use href="#i-deteksi"/></svg><span>Deteksi Klip</span></a>
-          <a class="nav-item" href="#sendiri"><svg><use href="#i-sendiri"/></svg><span>Video Sendiri</span></a>
-          <a class="nav-item" href="#kamera"><svg><use href="#i-kamera"/></svg><span>Kamera Langsung</span></a>
+          <a class="nav-item" href="#sendiri" data-khusus-operator hidden><svg><use href="#i-sendiri"/></svg><span>Video Sendiri</span></a>
+          <a class="nav-item" href="#kamera" data-khusus-operator hidden><svg><use href="#i-kamera"/></svg><span>Kamera Langsung</span></a>
         </div>
         <button class="nav-item" id="tentangBuka" type="button" aria-haspopup="dialog"><svg><use href="#i-data"/></svg><span>Tentang</span></button>
       </nav>
@@ -192,7 +192,7 @@
       <section class="page" id="deteksi">
         <header class="page-heading">
           <div><h1>Deteksi klip</h1>
-            <p class="subheading">15 detik pertama tiap klip. Kotaknya hasil YOLO sungguhan, tetapi sudah diproses sebelumnya dan hanya diputar ulang. Untuk deteksi yang berjalan saat itu juga, buka <a href="#sendiri">Video Sendiri</a>.</p></div>
+            <p class="subheading">15 detik pertama tiap klip. Kotaknya hasil YOLO sungguhan, tetapi sudah diproses sebelumnya dan hanya diputar ulang.<span data-khusus-operator hidden> Untuk deteksi yang berjalan saat itu juga, buka <a href="#sendiri">Video Sendiri</a>.</span></p></div>
           <div class="label-baris"><span class="label netral">Bukan ukuran akurasi</span></div>
         </header>
         <div class="pilihan" id="detKlip" role="group" aria-label="Pilih klip"></div>
@@ -310,12 +310,6 @@
   <script src="js/klip.js"></script>
   <script src="js/halaman.js"></script>
   <script src="js/kendali.js"></script>
-  <script src="js/deteksi_inti.js"></script>
-  <script src="js/mesin.js"></script>
-  <script src="js/langsung_inti.js"></script>
-  <script src="js/langsung.js"></script>
-  <script src="js/kamera.js"></script>
-  <script src="js/sendiri.js"></script>
   <script src="js/utama.js"></script>
 </body>
 </html>

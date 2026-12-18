@@ -82,20 +82,25 @@ Tanpa login:
 - [ ] Alamat utama membuka halaman login, dengan tulisan "Autentikasi prototipe: dua akun
       dummy, tanpa pendaftaran dan database".
 - [ ] Tidak ada tulisan "MODE DEMO".
-- [ ] `/js/operator.js`, `/data/simulasi.json`, dan `/index.html` di belakang alamat utama
-      tidak menampilkan isinya. Ketiganya kembali ke halaman login.
+- [ ] `/js/operator.js`, `/data/simulasi.json`, `/model/yolo11n.onnx`, dan `/index.html` di
+      belakang alamat utama tidak menampilkan isinya. Keempatnya kembali ke halaman login.
 
 Sebagai `pengguna`:
 
-- [ ] Login berhasil, dan menu tidak memuat Kendali Operator.
-- [ ] `/js/operator.js` menampilkan "Hanya untuk akun operator".
+- [ ] Login berhasil. Menu Mode Simulasi tidak memuat Kendali Operator, dan Mode Langsung
+      hanya memuat Deteksi Klip.
+- [ ] `/js/operator.js`, `/js/sendiri.js`, `/js/kamera.js`, `/model/yolo11n.onnx`, dan
+      `/pustaka/ort-wasm-simd-threaded.wasm` menampilkan "Hanya untuk akun operator".
+- [ ] Alamat `#sendiri` dan `#kamera` membuka Deteksi Klip dengan pesan "Hanya untuk akun
+      operator"; `#operator` membuka Dashboard dengan pesan yang sama.
 - [ ] Deteksi Klip memutar video k01 (YouTube) dan k04.
-- [ ] Video Sendiri memuat model deteksi.
 - [ ] Setelah Keluar, tombol Kembali tidak membuka halaman lama.
 
 Sebagai `operator`:
 
 - [ ] Kendali Operator ada di menu, dan "Jalankan fase" bekerja.
+- [ ] Video Sendiri dan Kamera Langsung ada di menu. Video Sendiri memuat model deteksi, dan
+      Kamera Langsung meminta izin kamera setelah "Pakai kamera" ditekan.
 - [ ] Di alat pengembang (F12), Application, Cookies: `__Host-trafficlens` bertanda HttpOnly,
       Secure, dan SameSite Lax.
 
